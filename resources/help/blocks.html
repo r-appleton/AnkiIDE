@@ -1,0 +1,35 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="common-blocks">Common blocks</h1>
+<p>Common blocks can be any arbitrary text, including Anki markup.</p>
+<p>Common blocks are stored in a single directory, specified in the <a href="settings.html">settings</a> - all files within that
+directory are assumed to contain common blocks.</p>
+<h2 id="markers">Markers</h2>
+<p>Anki IDE uses start and end markers within the card template to indicate where the common block should be.
+Everything between these markers is managed by Anki IDE, and should not be edited.</p>
+<p>The markers used by Anki IDE are:</p>
+<blockquote>
+<p><code>&lt;!-- BASENAME_START --&gt;</code>
+for the start marker</p>
+<p><code>&lt;!-- BASENAME_END --&gt;</code>
+for the end marker</p>
+<p>where <code>BASENAME</code> is the filename of the file containing the common block definition, with the '.'
+replaced by an underscore.</p>
+</blockquote>
+<p>So in a card template there could be:</p>
+<blockquote>
+<pre><code>&lt;!-- COMMON_JS_START --&gt;
+(contents of the file 'common.js' managed by Anki IDE)
+&lt;!-- COMMON_JS_END --&gt;
+</code></pre>
+</blockquote>
+<p>Note that Anki IDE encloses the contents of javascript files (those with a 'js' file extension) in a <code>&lt;script&gt;</code> tag.</p>
+    </body>
+    </html>
+    

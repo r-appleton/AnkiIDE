@@ -1,0 +1,56 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="editors">Editors</h1>
+<p>Editors are used to edit card templates or file contents (HTML, stylesheets or scripts).</p>
+<p><img alt="editor features" src="assets/editor-features.png" /></p>
+<p>Editors include the following features:</p>
+<ul>
+<li>line numbering</li>
+<li>current line highlighting</li>
+<li>automatic closing of brackets <code>(</code>, <code>[</code>, <code>{</code> and HTML elements</li>
+<li>smart indenting of new lines<blockquote>
+<p>When starting a new line within an a pair of brackets, or HTML opening and closing tags the new line will be
+indented an additional amount (default is 4 spaces). The indent amount can be changed using the <em>Indent size</em>
+<a href="settings.html">setting</a>.</p>
+</blockquote>
+</li>
+<li>syntax highlighting<blockquote>
+<p>Syntax highlighting adapts according to the type of content shown in the editor (HTML, stylesheets or scripts). The
+highlighting colour scheme can be changed using the <em>Syntax highlighter style</em> <a href="settings.html">setting</a>, or can be
+turned off completly using the <em>Use syntax highlighting?</em> <a href="settings.html">setting</a>.</p>
+</blockquote>
+</li>
+<li>hover tips<blockquote>
+<p>Hover tips show basic information about keywords, variables, etc with (where applicable) a clickable reference to
+more detailed information.</p>
+</blockquote>
+</li>
+<li>code collapsing<blockquote>
+<p>The ▾ or ▸ arrows next to the line number are used to hide or show the contents of HTML, css and javascript
+elements. When showing Anki card templates or parameterised code collapsing includes common blocks.</p>
+</blockquote>
+</li>
+<li>code auto completion<blockquote>
+<p>When editing Anki card templates or parameterised card templates auto completion will also suggest a list of Anki
+field names when inside of an Anki field specification <code>{{…}}</code> - this list includes Anki special fields, field
+prefixes (eg. <code>type:</code>) and field conditions (<code>#</code>, <code>^</code>, <code>/</code>)</p>
+<p><img alt="editor Anki field completion" src="assets/editor-field-completion.png" /></p>
+<p>Likewise when editing parameterised card templates a list of available parameters is displayed when inside of a
+parameter specification <code>${…}</code> or parameter mapping specification <code>$${…}</code>.</p>
+</blockquote>
+</li>
+</ul>
+<p>There are <a href="settings.html">settings</a> to enable or disable each feature.</p>
+<p>When viewing differences, rather than the content itself, editors are read only. Also editors are only displayed if
+their content matches the current selection criteria.</p>
+<p><em>The implementation of line numbering, code folding, hover tips and auto complete all depend on a local LSP server,
+which can make startup slower. The LSP server is only started when one or more of these features is enabled.</em></p>
+    </body>
+    </html>
+    

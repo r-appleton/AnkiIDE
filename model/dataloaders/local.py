@@ -1,0 +1,188 @@
+from __future__ import annotations
+
+import json
+import logging
+import sys
+from json import JSONDecodeError
+from pathlib import Path
+from typing import TYPE_CHECKING, Self
+
+from model.dataloaders.anki import AnkiDataLoader
+from model.dataloaders.dataloader import DataLoader, Transaction
+from model.text import EditableText
+from model.settings import Settings
+from model.side import CardTemplateSide
+from model.styling import Styling
+from model.template import CardTemplate
+from ui.functions import unique
+from model.parameter import Parameter
+
+if TYPE_CHECKING:
+    from model.note import NoteType
+    from model.datamodel import Datamodel
+
+
+class LocalDataTransaction(Transaction):
+    def __init__(self, dataloader: LocalDataLoader):
+        self._dataloader = dataloader
+
+    def __enter__(self) -> Self:
+        self._data = {}
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
+        # --------------------------------------------------------
+        # save json data to file
+        # --------------------------------------------------------
+        logging.debug(f'parameter data to save is:\n{json.dumps(self._data, indent=4, ensure_ascii=False)}')
+        path = Path(Settings.instance.parameterised_config)
+        with open(path, 'w', encoding='utf-8') as f:
+            try:
+                json.dump(self._data, f, indent=4, ensure_ascii=False)
+            except JSONDecodeError as x:
+                msg = f'Cannot load parameterised template config from {path}\n{x}'
+                logging.error(msg)
+                sys.exit(1)
+        self._dataloader.load()
+        return False
+
+    def save(self, model: NoteType) -> list[CardTemplate]:
+        saved = []
+        if model.dirty:
+            logging.debug(f'{model} saving parameterised data')
+            self._data[model.name] = {'styling': model.styling.contents(), 'templates': {}}
+            model.styling.saved()
+            templates = self._data[model.name]['templates']
+            for template in model.templates:
+                if not template.dirty:
+                    # not changed, use original data
+                    templates[template.name] = self._dataloader.data(model)['templates'][template.name]
+                else:
+                    saved.append(template)
+                    templates[template.name] = {}
+                    templates[template.name]['front'] = self._remove_block_contents(template.front)
+                    templates[template.name]['back'] = self._remove_block_contents(template.back)
+                    templates[template.name]['params'] = self._save_parameters(template.parameters)
+                    template.front.saved()
+                    template.back.saved()
+                    logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
+        else:
+            # not changed, use original data
+            self._data[model.name] = self._dataloader.data(model)
+        return saved
+
+    @staticmethod
+    def _remove_block_contents(side: CardTemplateSide) -> str:
+        # remove common block contents before saving (just leave markers)
+        from model.datamodel import Datamodel
+        for include in Datamodel.instance.includes:
+            previous = []
+            while side.contains(include):
+                text = side.contents()
+                start, end = side.get_block_position(text, include)
+                # contains() finds block markers around empty content so check if this block was found before
+                if start in previous:
+                    # if we have then it means that all of the blocks have been processed
+                    break
+                previous.append(start)
+                side.replace_all(text[:start + len(include.start_marker)] + text[end - len(include.end_marker):])
+        return side.contents()
+
+    @staticmethod
+    def _save_parameters(parameters: list[Parameter]) -> dict[str: list[str | list[list[[str | list[str]]]]]]:
+        data = {'names': [], 'values': []}
+        for param in parameters:
+            sets = param.expand()
+            for i in range(0, len(sets)):
+                rows = []
+                for j in range(0, len(sets[i])):
+                    rows.append([])
+                    if len(data['names']) == j:
+                        data['names'].append(sets[i][j].name)
+                for j in range(0, len(sets[i])):
+                    values = []
+                    for k in range(0, len(sets)):
+                        values.append(sets[k][j].json_value())
+                    rows[j].extend(unique(values))
+                if rows not in data['values']:
+                    data['values'].append(rows)
+        return data
+
+
+class LocalDataLoader(DataLoader):
+    def __init__(self):
+        self._data = {}
+        self.load()
+        self._delegate = AnkiDataLoader()
+
+    def load(self) -> None:
+        # --------------------------------------------------------
+        # read data from json
+        # --------------------------------------------------------
+        filename = Settings.instance.parameterised_config
+        if filename == '':
+            logging.warning('no parameterised data config file has been set - no parameter data will be loaded')
+        else:
+            path = Path(filename)
+            logging.debug(f'loading parameterised data from {path}')
+            with open(path, 'r', encoding='utf-8') as f:
+                try:
+                    self._data = json.load(f)
+                except JSONDecodeError as x:
+                    msg = f'Cannot load parameterised template config from {path}\n{x}'
+                    logging.error(msg)
+                    sys.exit(1)
+
+    def data(self, model: NoteType) -> dict:
+        return self._data[model.name]
+
+    def version(self) -> int:
+        return 1
+
+    def models(self) -> list[NoteType]:
+        logging.debug('loading parameterised note types')
+        from model.note import NoteType
+        return [NoteType(name, self) for name in AnkiDataLoader.anki('modelNames')]
+
+    def fields(self, model: NoteType) -> list[str]:
+        return self._delegate.fields(model)
+
+    def styling(self, model: NoteType) -> EditableText | None:
+        logging.debug(f'{model} loading styling from parameterised data')
+        # we only have styling for notes without parameterized cards
+        return Styling(model, self._data[model.name]['styling'] if model.name in self._data else None)
+
+    def templates(self, model: NoteType) -> list[CardTemplate]:
+        logging.debug(f'{model} loading parameterised templates')
+        found = []
+        if model.name in self._data:
+            for name in self._data[model.name]['templates']:
+                config = self._data[model.name]['templates'][name]
+                template = CardTemplate(model, name, config['front'], config['back'], True)
+                found.append(template)
+        return found
+
+    def parameters(self, template: CardTemplate) -> list[Parameter]:
+        logging.debug(f'{template} loading parameters from parameterised data')
+        parameters = []
+        # if new parameterised template no definition exists in the config file
+        if template.model.name in self._data and template.name in self._data[template.model.name]['templates']:
+            data = self._data[template.model.name]['templates'][template.name]['params']
+            for values in data['values']:
+                for i in range(0, len(data['names'])):
+                    name = data['names'][i]
+                    # it is assumed that the number of names and number of value sets matches
+                    # (will do if saved from this tool)
+                    for v in values[i]:
+                        # if value is a list it is a value + mapping pair
+                        param = Parameter(name, v[0], v[1]) if isinstance(v, list) else Parameter(name, v)
+                        if i == 0:
+                            # top-level parameter
+                            parameters.append(param)
+                        else:
+                            parameters[-1].append(data['names'][i - 1], param)
+
+        return parameters
+
+    def transaction(self) -> Transaction:
+        return LocalDataTransaction(self)

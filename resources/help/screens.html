@@ -1,0 +1,150 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="screens">Screens</h1>
+<p>The following screens are provided:</p>
+<ul>
+<li><a href="screen_templates.html">Card Templates</a> for editing card templates from the Anki collection</li>
+<li><a href="screen_parameterised.html">Parameterised Templates</a> for maintaining parameterised card templates</li>
+<li><a href="screen_common_blocks.html">Common Blocks</a> for maintaining reusable blocks of HTML and code</li>
+<li><a href="screen_files.html">Stylesheets</a> for maintaining CSS stylesheets from the Anki <code>collection.media</code> directory</li>
+<li><a href="screen_files.html">Scripts</a> for maintaining javascript scripts from the Anki <code>collection.media</code> directory</li>
+<li><a href="screen_changes.html">Changes</a> for reviewing all changes before saving them</li>
+</ul>
+<p>All screens share a common layout pattern:</p>
+<p><img alt="general screen design" src="assets/screens.png" /></p>
+<p>The selection view on the left hand side shows a list of fields or card templates that can be selected. When an item is
+selected its content is displayed on the right hand side in the content view. Note that editors are only visible in the
+content view if their content is applicable with the current selections.</p>
+<p>Above each selection area there is a toolbar, which contains some screen dependent actions, as well as a search area.
+The content view toolbar also contains context dependent actions. There is also a toggle button to switch the content
+view between showing all of the content or just the differences from the original version.</p>
+<p>These toolbar actions are common across screens:</p>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Button</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><em>application toolbar</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="revert all button" src="assets/revert.png" /></td>
+<td style="text-align: left;">Revert all changes, ie. discard all pending changes and revert to the original version.<br/><em>It also reverts all additions or deletions of files or card templates.</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="save all button" src="assets/save.png" /></td>
+<td style="text-align: left;">Save all pending changes to Anki and local files.<br>If changes are not saved they are lost when Anki IDE is closed.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="settings button" src="assets/settings.png" /></td>
+<td style="text-align: left;">Display dialog to change configuration <a href="settings.html">settings</a></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="about button" src="assets/help.png" /></td>
+<td style="text-align: left;">Display program and help information</td>
+</tr>
+<tr>
+<td style="text-align: center;"><hr/></td>
+<td style="text-align: left;"><hr/></td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>selection view</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="search bar" src="assets/search_text.png" /></td>
+<td style="text-align: left;">Search text. Entering text will filter the selection view for items that contain that text.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="replace button" src="assets/replace.png" /></td>
+<td style="text-align: left;">In all items shown in the selection view replace the search text with new text.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="clear search text button" src="assets/clear.png" /></td>
+<td style="text-align: left;">Clear search text, and display all selection view items.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><hr/></td>
+<td style="text-align: left;"><hr/></td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"><em>editor actions</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="cut button" src="assets/cut.png" /></td>
+<td style="text-align: left;">Cut selected text</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="copy button" src="assets/copy.png" /></td>
+<td style="text-align: left;">Copy selected text</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="paste button" src="assets/paste.png" /></td>
+<td style="text-align: left;">Paste text from system clipboard</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="undo button" src="assets/undo.png" /></td>
+<td style="text-align: left;">Undo last edit</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="redo button" src="assets/redo.png" /></td>
+<td style="text-align: left;">Redo edit</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="highlight button" src="assets/highlight.png" /></td>
+<td style="text-align: left;">Highlight all instances of specified text.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><hr/></td>
+<td style="text-align: left;"><hr/></td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"><em>tree actions</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="toggle expand button" src="assets/toggle_expand.png" /></td>
+<td style="text-align: left;">Toggle expansion of the selected tree item.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="expand all button" src="assets/expand.png" /></td>
+<td style="text-align: left;">Expand all tree items.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="collapse all button" src="assets/collapse.png" /></td>
+<td style="text-align: left;">Collapse all tree items.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><hr/></td>
+<td style="text-align: left;"><hr/></td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="mode toggle switch" src="assets/mode.png" /></td>
+<td style="text-align: left;">Toggle editor between showing the current text, or differences between the copy in Anki IDE and the version in Anki or source file. When showing differences all <a href="editors.html">editors</a> are read-only.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="revert button" src="assets/revert.png" /></td>
+<td style="text-align: left;">Reverts the editor content to the original version from Anki or source file, ie. discards all changes to this single card template or file.<br/><em>It does not undo adding or deleting a file or card template.</em></td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+    </body>
+    </html>
+    

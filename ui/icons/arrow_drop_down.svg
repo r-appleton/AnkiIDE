@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#7a7a7a">
+    <defs>
+        <filter id="icon-shadow" x="-50%" y="-50%" width="200%" height="200%">
+            <feMorphology in="SourceAlpha" operator="dilate" radius="4" result="outline"/>
+            <feFlood flood-color="white" result="white"/>
+            <feComposite in="white" in2="outline" operator="in" result="white-outline"/>
+            <feFlood flood-color="black" result="black"/>
+            <feComposite in="black" in2="outline" operator="in" result="black-outline"/>
+            <feMerge>
+                <feMergeNode in="white-outline"/>
+                <feMergeNode in="black-outline"/>
+                <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+        </filter>
+    </defs>
+    <path d="M480-360 280-560h400L480-360Z" filter="url(#icon-shadow)"/>
+</svg>

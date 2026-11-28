@@ -1,0 +1,86 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="parameterised-templates-screen">Parameterised Templates Screen</h1>
+<p>The <strong>Parameterised Templates</strong> screen provides a means to manage <a href="parameterised.html">parameterised templates</a>, ie.
+manage Anki multiple card templates using a single template definition and template parameters.</p>
+<p>As well as the common <a href="screens.html">screen</a> functions the following actions are available in this screen:</p>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">Button</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><em>selection view</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="new template" src="assets/new.png" /></td>
+<td style="text-align: left;">Add a new parameterised template.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="delete template" src="assets/delete.png" /></td>
+<td style="text-align: left;">Delete a parameterised template.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="regenerate templates" src="assets/regenerate.png" /></td>
+<td style="text-align: left;">Regenerate Anki card templates from the parameterised templates for a selected note type or a single parameterised template.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"><em>editor actions</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="insert common block" src="assets/insert.png" /></td>
+<td style="text-align: left;">Insert a common block.<br>The common block is inserted into the card template at the current cursor location, and with the same indent as the cursor.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="delete common block" src="assets/delete.png" /></td>
+<td style="text-align: left;">Remove a common block from the card.<br/><em>Unless the 'Auto delete common block use?' setting is enabled a confirmation dialog is displayed and the common block highlighted.</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="highlight common block" src="assets/highlight.png" /></td>
+<td style="text-align: left;">Highlight the common block within the card<br><em>The highlight colour can be changed via the 'Common blocks' colour setting.</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"><em>tree actions</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="add parameter" src="assets/param.png" /></td>
+<td style="text-align: left;">Add a new parameter.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="delete parameter" src="assets/delete.png" /></td>
+<td style="text-align: left;">Delete a parameter, including all of its child parameters.</td>
+</tr>
+<tr>
+<td style="text-align: center;"><em>content view</em></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: center;"><img alt="statistics button" src="assets/statistics.png" /></td>
+<td style="text-align: left;">Display the number of note types, card templates and usage of common blocks within card templates.</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<p>Parameters are displayed in a tree:</p>
+<p><img alt="example parameter tree" src="assets/params.png" /></p>
+<p>The leftmost column shows the parameter value, as well as its level in the hierarchy. The middle column shows the
+parameter's mapping value (if defined), and the righthand column shows the parameter name.</p>
+<p>When adding a new parameter the name can only be defined if it is the first parameter at that level. This is because all
+parameters at the same level of the tree must have the same name.</p>
+<p>Paramater values can be changed by double clicking on a value in the parameter tree.</p>
+    </body>
+    </html>
+    

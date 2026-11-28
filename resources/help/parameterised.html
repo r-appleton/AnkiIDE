@@ -1,0 +1,63 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="parameterised-card-templates">Parameterised Card Templates</h1>
+<p>Parameterised card templates are a mechanism for creating and maintaining Anki multiple card templates using a single
+template definition.</p>
+<p>This is conderably easier than maintaining each card template separately using Anki, and ensures that no unintentional
+differences between card templates are introduced.</p>
+<p>To do this the Anki syntax is extended to allow for the use of parameters in the card template content. When generating
+the Anki card templates Anki IDE substitutes the parameter value in place of the parameter placeholder.</p>
+<p>By default Anki IDE uses <code>${name}</code> as parameter placeholders, where <code>name</code> is the parameter name.</p>
+<p>Parameters must also be used in the card template name to ensure that each generate Anki card template has a unique
+name.</p>
+<p>Parameters can have child parameters. When generating the Anki card templates a separate template is generated for each
+child value. Child parameters may have their own child parameters.</p>
+<blockquote>
+<p>As an example, a parameterised card template called <code>"${MOOD} ${TENSE} (${PERSON})"</code>, when <em>MOOD</em> has a value of
+<code>indicativo</code> with 2 child parameters called <em>TENSE</em> (with values of  <code>presente</code> or <code>futuro</code>) each of which has 2 child
+parameters called <em>PERSON</em> with values of (<code>yo</code> or <code>tú</code>), would generate the following Anki card templates:</p>
+<ul>
+<li><code>"indicativo presente (yo)"</code></li>
+<li><code>"indicativo presente (tú)"</code></li>
+<li><code>"indicativo futuro (yo)"</code></li>
+<li><code>"indicativo futuro (tú)"</code></li>
+</ul>
+<p>and if the parameterised card template content is:</p>
+<div class="highlight"><pre><span></span><code>{{Spanish}}
+&lt;p/&gt;
+&lt;div class="row ${MOOD} ${TENSE}"&gt;
+    ${PERSON} &lt;input type="text" value="${TENSE}" disabled/&gt;
+&lt;/div&gt;
+{{/${MOOD}, ${TENSE} (${PERSON})}}
+</code></pre></div>
+<p>the content of <code>indicativo presente (yo)</code> would be:</p>
+<div class="highlight"><pre><span></span><code>{{Spanish}}
+&lt;p/&gt;
+&lt;div class="row indicativo presente"&gt;
+    yo &lt;input type="text" value="presente" disabled/&gt;
+&lt;/div&gt;
+{{/indicativo, presente (yo)}}
+</code></pre></div>
+</blockquote>
+<p>In Anki IDE parameters can only be defined per template, not per side. To permit parameters to be used in reverse cards
+an optional parameter mapping value can be provided. Anki IDE replaces a placeholder of <code>$${name}</code> with the parameter
+mapping value.</p>
+<blockquote>
+<p>If a <em>PERSON</em> parameter is defined with a value of <code>yo</code>, and a mapping value of <code>I</code>, then <code>${PERSON}</code> would be
+replaced by <code>yo</code>, and <code>$${PERSON}</code> would be replaced by <code>I</code>.</p>
+</blockquote>
+<p>Common blocks may be used within parameterised card templates. When saving the parameterised card template only the
+common block markers are saved - the common block content is removed first. The whole block content is reinserted when
+generating the Anki card templates from the parameterised card template. (This ensures that generated Anki card
+templates always have the latest version of the common block).</p>
+<p>Parameterised templates are managed using the  <a href="screen_parameterised.html">Parameterised Templates</a> screen.</p>
+<p>The parameter start and end markers can be changed in the <a href="settings.html">settings</a>.</p>
+    </body>
+    </html>
+    

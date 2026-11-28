@@ -1,0 +1,210 @@
+
+    <!DOCTYPE html>
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <link href="help.css" rel="stylesheet"/>
+        </head>
+    <body>
+    <h1 id="settings">Settings</h1>
+<p>The settings button <img alt="settings button" src="assets/settings.png" /> on the application tool bar displays a dialog to customise
+the behaviour and appearance of Anki IDE.</p>
+<p>The following settings can be changed:</p>
+<blockquote>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Setting</th>
+<th style="text-align: left;">Default value</th>
+<th style="text-align: left;">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><em>Basic</em></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Anki Connect URL</td>
+<td style="text-align: left;">http://127.0.0.1:8765</td>
+<td style="text-align: left;">URL provided by the Anki Connect addon.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Common blocks directory</td>
+<td style="text-align: left;">./data/includes</td>
+<td style="text-align: left;">Directory used to store common block definitions.<br/><em>This directory should not contain any other files.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Parameterised data</td>
+<td style="text-align: left;">./data/parameterised.json</td>
+<td style="text-align: left;">File used to store parameterised card template and parameter definitions.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parameters + start</td>
+<td style="text-align: left;">${</td>
+<td style="text-align: left;">Start marker for a parameter placeholder in a parameterised card template</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parameters + end</td>
+<td style="text-align: left;">}</td>
+<td style="text-align: left;">End marker for a parameter placeholder in a parameterised card template</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parameter mapping + start</td>
+<td style="text-align: left;">$${</td>
+<td style="text-align: left;">Start marker for a parameter mapping placeholder in a parameterised card template</td>
+</tr>
+<tr>
+<td style="text-align: left;">Parameter mapping + end</td>
+<td style="text-align: left;">}</td>
+<td style="text-align: left;">End marker for a parameter mapping placeholder in a parameterised card template</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Editor</em></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Use syntax highlighting?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled syntax highlighting will be used.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Number lines?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled line numbers are displayed in editors.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Highlight current line?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled the current editor line is highlighted.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Allow code collapsing?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled the contents of common blocks or HTML, css and javascript elements, can be hidden from view.<br/></td>
+</tr>
+<tr>
+<td style="text-align: left;">Show hover tooltips?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled hover tooltips are shown show giving basic information about keywords, variables, etc with a link to more detailed information.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto close brackets?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled an opening <code>(</code>, <code>[</code> and '{' brackets will be automatically closed.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto complete code?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled a context senstive list of possible code completions is displayed.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto complete Anki fields?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled a list of available Anki fields is displayed when inside a <code>{{…}}</code> block.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto update include changes?</td>
+<td style="text-align: left;">disabled</td>
+<td style="text-align: left;">If enabled no confirmation dialog is displayed when saving changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto delete common block use?</td>
+<td style="text-align: left;">disabled</td>
+<td style="text-align: left;">If enabled no confirmation dialog is displayed when deleting a common block from a card template.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto indent?</td>
+<td style="text-align: left;">enabled</td>
+<td style="text-align: left;">If enabled a new line is automatcially indented</td>
+</tr>
+<tr>
+<td style="text-align: left;">Indent size</td>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">Amount by which to automatically indent a line compared to the previous line.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><em>Colours</em></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">Theme</td>
+<td style="text-align: left;">auto</td>
+<td style="text-align: left;">Light or dark colour them, or <code>auto</code> to use the system setting.<br/><em>Currently there are no separate colour settings for light vs dark themes, so when switching theme it is likely that some colour settings will also need adjusting.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Syntax highlighter style</td>
+<td style="text-align: left;">default</td>
+<td style="text-align: left;"><strong>pygment</strong> syntax highlighting theme to use.<br/><em>If changing between a <strong>pygment</strong> light or dark styled theme it may be necessary to switch the application theme or change the editor background colour.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Icons</td>
+<td style="text-align: left;">#1f1f1f</td>
+<td style="text-align: left;">Icon colour.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Text and background</td>
+<td style="text-align: left;">#000059, #f2f2f2</td>
+<td style="text-align: left;">Editor background and text colours.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Current line</td>
+<td style="text-align: left;">#858585, #dadada</td>
+<td style="text-align: left;">Background and text colours for the current line in an editor.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Highlighted</td>
+<td style="text-align: left;">#000000, #ffcc66</td>
+<td style="text-align: left;">Background and text colours for highlighted text.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Filter</td>
+<td style="text-align: left;">#000000, #ffcc66</td>
+<td style="text-align: left;">Background and text colours for text that matches any search bar text.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Common blocks</td>
+<td style="text-align: left;">#000000, #ffcc66</td>
+<td style="text-align: left;">Background and text colours for the common block when highlighting a common block.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Line numbers</td>
+<td style="text-align: left;">#858585, #dadada</td>
+<td style="text-align: left;">Colour of line numbers and the side bar used to display them.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Code expansion</td>
+<td style="text-align: left;">#7e7e7e, #dadada</td>
+<td style="text-align: left;">Colour of the ▾ or ▸ arrows used for code collapsing<br/><em>The background colour is used for the sidebar only if line numbering is disabled.</em></td>
+</tr>
+<tr>
+<td style="text-align: left;">Hover tooltips</td>
+<td style="text-align: left;">#505050, #d8d8d8</td>
+<td style="text-align: left;">Background and text colours for hover tooltips.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hover tooltip highlights</td>
+<td style="text-align: left;">#00007f, #55ffff</td>
+<td style="text-align: left;">Background and text colours for empathasied text within hover tooltips.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto complete list</td>
+<td style="text-align: left;">#222222, #efefef</td>
+<td style="text-align: left;">Background and text colours for items in an auto complete popup list.</td>
+</tr>
+<tr>
+<td style="text-align: left;">Auto complete list (alt)</td>
+<td style="text-align: left;">#00007f</td>
+<td style="text-align: left;">Text colour for special Anki fields and field prefixes in an auto complete popup list.</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+<p><em>The implementation of line numbering, code folding, hover tips and auto complete all depend on a local LSP server,
+which can make startup slower. The LSP server is only started when one or more of these features is enabled.</em></p>
+    </body>
+    </html>
+    
