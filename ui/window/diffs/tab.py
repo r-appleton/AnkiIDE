@@ -6,7 +6,6 @@ from model.datamodel import Datamodel
 from model.note import NoteType
 from model.template import CardTemplate
 from model.files.textfile import TextFile
-from ui.abstract_action import AbstractAction
 from ui.abstract_card_tab import AbstractCardTab
 from ui.abstract_toolbar import AbstractToolBar
 from ui.icon import Icon
@@ -23,20 +22,6 @@ from ui.widgets.parameditor.editor import ParameterEditor
 
 TABNAME_PARAMS = 'Parameters'
 TABNAME_FILES = 'Common blocks and files'
-
-
-class TmpAction(AbstractAction):
-    def __init__(self, editor: ParameterEditor, parent):
-        super().__init__(Icon.CARDS, 'tmp', 'tmp', parent, lambda: self._print(editor))
-
-    def _print(self, editor):
-        if editor.data is None:
-            print('--- no data ---')
-        else:
-            for param in editor.data.parameters:
-                print(f'{param} dirty? {param.dirty}')
-                for child in param.children:
-                    print(f'    {child} dirty? {child.dirty}')
 
 
 class TabDiffs(AbstractCardTab):
@@ -65,7 +50,6 @@ class TabDiffs(AbstractCardTab):
         toolbar2.add_spacer()
         toolbar2.add_mode_toggle_switch(self)
         toolbar2.addAction(RevertAction(self._editors, self))
-        toolbar2.addAction(TmpAction(self._table, self))
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)

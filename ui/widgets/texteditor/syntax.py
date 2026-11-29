@@ -9,7 +9,6 @@ from pygments.util import ClassNotFound
 
 from model.language import Language
 from model.settings import Settings
-from model.text import EditableText
 from ui.widgets.multi_editor_tab.editor import Editor
 
 if TYPE_CHECKING:

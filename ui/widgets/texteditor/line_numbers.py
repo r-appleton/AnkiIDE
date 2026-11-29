@@ -9,7 +9,6 @@ from PySide6.QtWidgets import QWidget
 from model.datamodel import Datamodel
 from model.settings import Settings
 from model.side import CardTemplateSide
-from model.text import EditableText
 from ui.widgets.multi_editor_tab.editor import Editor
 from ui.widgets.texteditor.lsp.manager import LspManager
 

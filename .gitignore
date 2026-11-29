@@ -29,4 +29,7 @@ Thumbs.db
 /data/parameterised.json
 /data/config.json
 /build/
-/resources/bin/
+/resources/bin/win/
+/resources/bin/linux/
+/resources/bin/mac-arm/
+/resources/bin/mac-x64/
