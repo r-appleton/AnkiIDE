@@ -19,7 +19,6 @@ class AbstractCardTab(AbstractTab):
         self._editors.add_editor('Front', mode)
         self._editors.add_editor('Back', mode)
         self._editors.add_editor('Styling', mode)
-        self._editors.setTabsVisible(False)
 
         # noinspection PyUnresolvedReferences
         collection.collector.edited.connect(self._item_edited)
@@ -38,17 +37,14 @@ class AbstractCardTab(AbstractTab):
     def _set_editor_state(self, mode: ViewMode = None) -> None:
         item = self._templates.selected
         if item is None or isinstance(item, NoteType):
-            self._editors.set_tabs_data([None, None, None])
+            self._editors.set_tabs_data(None)
             self._editors.setTabsVisible(False)
         elif isinstance(item, CardTemplate):
             self._editors.set_tabs_data([item.front, item.back, item.model.styling])
             if mode is None:
                 mode = self._mode
             # hide sides that do not match the search text or editor mode
-            for i in range(0, self._editors.count()):
-                editor = self._editors[i]
-                if editor is not None:
-                    self._editors.setTabVisible(i, self._is_editor_visible(mode, editor))
+            self._editors.set_tabs_visible(lambda s, e: self._is_editor_visible(mode, e))
 
     def _is_editor_visible(self, mode: ViewMode, editor: Editor) -> bool:
         return mode.editor_visible(editor.data)

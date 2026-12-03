@@ -63,6 +63,7 @@ class FileManager(Datastore[T]):
         if file in self._deleted:
             with self.collector as collector:
                 self._deleted.remove(file)
+                file.revert()
                 self.data.append(file)
                 self.data.sort()
                 collector.was_added(file)
@@ -77,6 +78,7 @@ class FileManager(Datastore[T]):
             if not file.new:
                 # actual file deletion is done on saving
                 self._deleted.append(file)
+            self.data.sort()
             logging.debug(f'... collector: {collector}')
 
     def revert(self) -> None:
@@ -93,6 +95,7 @@ class FileManager(Datastore[T]):
                         collector.was_edited(file)
                 if len(self._deleted) > 0:
                     for file in self._deleted:
+                        file.revert()
                         self.data.append(file)
                         collector.was_added(file)
                     self._deleted = []

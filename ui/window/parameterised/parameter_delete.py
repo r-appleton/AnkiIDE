@@ -7,11 +7,12 @@ from model.template import CardTemplate
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.states import And
-from ui.widgets.multi_editor_tab.states import EditorTabIsSelected
+from ui.widgets.multi_editor_tab.states import EditorTabIsSelected, ContentMode
 from ui.widgets.multi_editor_tab.tab import MultiEditorTab
 from ui.widgets.treeview.states import TreeViewHasData
 from ui.widgets.treeview.treeview import TreeView
 from ui.widgets.parameditor.editor import ParameterEditor
+from ui.window.parameterised.states import ParameterIsSelected
 
 
 class DeleteParameterAction(AbstractAction):
@@ -19,7 +20,7 @@ class DeleteParameterAction(AbstractAction):
                  parent: QObject | None = None):
         super().__init__(Icon.BLOCK_DELETE, 'Delete parameter', 'Delete parameter', parent)
         selected = EditorTabIsSelected(editors, ['Parameters'])
-        self.state_manager(And([selected, TreeViewHasData(table)]))
+        self.state_manager(And([selected, TreeViewHasData(table), ParameterIsSelected(table), ContentMode(editors)]))
         self.visibility_manager(selected)
         self._table = table
         self._treeview = treeview

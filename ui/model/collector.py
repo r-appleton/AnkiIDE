@@ -32,6 +32,9 @@ class GuiCollector(Collector[T], QObject):
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
         logging.debug('{id(self)}: emiting signals')
+        # nb. (unavoidably) the TextEditor can affect the datastore state as a result of the signals emitted
+        has_changed = len(self.additions) > 0 or len(self.deletions) > 0
+
         for item in self.changes:
             self.edited.emit(item)
 
@@ -41,9 +44,10 @@ class GuiCollector(Collector[T], QObject):
         for item in self.deletions:
             self.deleted.emit(item)
 
-        if len(self.additions) > 0 or len(self.deletions) > 0:
+        if has_changed:
             logging.debug(f'{id(self)}: emiting changed flag: True')
             self.changed.emit(True)
+
         if self._was_dirty != self._datastore.dirty:
             logging.debug(f'{id(self)}: emiting dirty flag: {self._datastore.dirty}')
             self.dirty_state.emit(self._datastore.dirty)

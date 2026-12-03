@@ -3,7 +3,6 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QLabel, QHBoxLayout, QToolButton
 
 from model.datamodel import Datamodel
-from model.note import NoteType
 from model.template import CardTemplate
 from model.files.textfile import TextFile
 from ui.abstract_card_tab import AbstractCardTab
@@ -27,9 +26,6 @@ TABNAME_FILES = 'Common blocks and files'
 class TabDiffs(AbstractCardTab):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(Datamodel.instance.collection, ViewMode.DIFFS, parent)
-        # TBD: include parameterised template changes - including if only parameters have changed
-        #  model - should respond to parametersid collection edits :: revert does not appear to do that
-        # TBD: enabled editor Revert button if only params have changed
         model = CardTemplateModel(Datamodel.instance.parameterised, ViewMode.DIFFS.editable_filter)
         self._parameterised = TreeView()
         self._parameterised.setModel(model)
@@ -40,7 +36,6 @@ class TabDiffs(AbstractCardTab):
         self._deleted = FilesListView()
         self._deleted.setModel(DeletedFileModel())
         self._editors.add_editor(TABNAME_FILES, ViewMode.DIFFS)
-        self._editors.setTabVisible(TABNAME_FILES, False)
 
         toolbar1 = AbstractToolBar()
 
@@ -102,35 +97,26 @@ class TabDiffs(AbstractCardTab):
                 super().update_status_bar()
 
     def _set_editor_state(self, mode: ViewMode = None) -> None:
-        super()._set_editor_state(ViewMode.DIFFS)
+        if mode is None:
+            mode = self._mode
+        self._editors.set_tabs_data(None)
+        self._editors.setTabsVisible(False)
+
+        item = self._templates.selected
+        if item is not None and isinstance(item, CardTemplate):
+            self._editors.set_tabs_data([item.front, item.back, item.model.styling])
+            callback = lambda s, e: s not in [TABNAME_PARAMS, TABNAME_FILES] and self._is_editor_visible(mode, e)
+            self._editors.set_tabs_visible(callback)
 
         item = self._parameterised.selected
-        if item is not None:
-            if isinstance(item, NoteType):
-                self._editors.set_tabs_data([None, None, None])
-                # TBD: should be managed by MultiEditorTab
-                self._table.data = item
-                self._table.mode = self.mode
-                self._editors.setTabsVisible(False)
-            elif isinstance(item, CardTemplate):
-                self._editors.set_tabs_data([item.front, item.back, item.model.styling])
-                # TBD: should be managed by MultiEditorTab
-                self._table.data = item
-                self._table.mode = self.mode
-                if mode is None:
-                    mode = self._mode
-                # hide sides that do not match the search text or editor mode
-                for name in ['Front', 'Back', 'Styling', TABNAME_PARAMS]:
-                    self._editors.setTabVisible(name, self._is_editor_visible(mode, self._editors[name]))
+        if item is not None and isinstance(item, CardTemplate):
+            self._editors.set_tabs_data([item.front, item.back, item.model.styling, item])
+            self._editors.set_tabs_visible(lambda s, e: s != TABNAME_FILES and self._is_editor_visible(mode, e))
 
         item = self._get_selected_file()
-        if item is None:
-            self._editors[TABNAME_FILES].data = None
-            self._editors.setTabVisible(TABNAME_FILES, False)
-        else:
+        if item is not None:
             self._editors[TABNAME_FILES].data = item
-            self._editors.setTabsVisible(False)
-            self._editors.setTabVisible(TABNAME_FILES, ViewMode.DIFFS.editor_visible(item))
+            self._editors.set_tabs_visible(lambda s, e: s == TABNAME_FILES and self._is_editor_visible(mode, e))
 
     def _get_selected_file(self) -> TextFile | None:
         item = self._files.selected
@@ -175,7 +161,7 @@ class TabDiffs(AbstractCardTab):
                 return
 
         # nothing is selected so clear state of editors
-        self._editors.set_tabs_data([None, None, None, None])
+        self._editors.set_tabs_data(None)
         self._editors.setTabsVisible(False)
 
     @staticmethod

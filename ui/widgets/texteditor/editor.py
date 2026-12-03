@@ -115,7 +115,8 @@ class TextEditor(Editor, QPlainTextEdit):
         self.blockCountChanged.emit(self.blockCount())
 
     def _data_set(self) -> None:
-        self._refresh()
+        with QSignalBlocker(self):
+            self._refresh()
 
         if self._data is not None:
             # auto complete, line numbering, hover tooltips use lsp, so ensure file is registered in the lsp manager

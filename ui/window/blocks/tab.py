@@ -7,9 +7,7 @@ from ui.abstract_toolbar import AbstractToolBar
 from ui.model.abstract_proxy_model import AbstractProxyModel
 from ui.abstract_files_tab import AbstractFilesTab
 from ui.model.card_template_sides import CardTemplateSideModel
-from ui.window.blocks.block_add import NewBlockAction
-from ui.window.blocks.block_delete import DeleteBlockAction
-from ui.window.blocks.update import UpdateAction
+from ui.window.blocks.actions import NewBlockAction, DeleteBlockAction, UpdateAction
 
 
 class TabIncludes(AbstractFilesTab):
@@ -27,7 +25,6 @@ class TabIncludes(AbstractFilesTab):
         return Datamodel.instance.includes
 
     def _get_treeview_model(self) -> AbstractProxyModel:
-        # TBD: also should include parameterised template uses
         return CardTemplateSideModel(Datamodel.instance.collection, lambda x: self._contains(x))
 
     def _contains(self, side) -> bool:

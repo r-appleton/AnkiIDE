@@ -40,7 +40,7 @@ class Editable[T]:
     def revert(self) -> bool:
         if self.dirty:
             self._deleted = False
-            self._current_contents = self._original_contents
+            self._current_contents = copy.deepcopy(self._original_contents)
             return True
         return False
 

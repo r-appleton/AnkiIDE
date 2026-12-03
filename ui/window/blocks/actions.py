@@ -1,11 +1,15 @@
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QInputDialog, QMessageBox
 
+from model.datamodel import Datamodel
 from model.datastores.files import FileManager
 from model.files.include import Include
 from model.files.textfile import TextFile
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
+from ui.states import Not
+from ui.widgets.listview_files import FilesListView
+from ui.window.blocks.states import IncludeIsUnused
 
 
 class NewBlockAction(AbstractAction):
@@ -23,3 +27,23 @@ class NewBlockAction(AbstractAction):
             else:
                 # only add to data store: file is created when all data is saved
                 self._datastore.append(Include(filename))
+
+
+class DeleteBlockAction(AbstractAction):
+    def __init__(self, listview: FilesListView, parent: QObject | None = None):
+        super().__init__(Icon.BLOCK_DELETE, 'Delete block', 'Delete common block', parent)
+        self.state_manager(IncludeIsUnused(listview))
+        self._listview = listview
+
+    def _execute(self) -> None:
+        self._listview.datastore.remove(self._listview.selected)
+
+
+class UpdateAction(AbstractAction):
+    def __init__(self, listview: FilesListView, parent: QObject | None = None):
+        super().__init__(Icon.UPDATE, 'Update uses', 'Update all uses of all common blocks', parent)
+        self.state_manager(Not(IncludeIsUnused(listview)))
+
+    def _execute(self) -> None:
+        for include in Datamodel.instance.includes:
+            Datamodel.instance.collection.update(include)

@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
 ANKI_SPECIAL_FIELDS = ['Card', 'CardFlag', 'Deck', 'FrontSide', 'Subdeck', 'Tags', 'Type']
 ANKI_SPECIAL_PREFIXES = ('hint', 'type', 'cloze', 'text', 'furigana')
-# TBD (feature): remove '/' and implement auto-close of field condition (ie. add {{/name}} automatically)
 ANKI_FIELD_CONDITION = {'#': 'not empty', '^': 'empty', '/': 'end'}
 ROLE_SEPARATOR = Qt.ItemDataRole.UserRole + 10
 ROLE_PARAMETER = ROLE_SEPARATOR + 1
@@ -151,8 +150,6 @@ class AnkiFieldComplete(QCompleter):
         if Settings.instance.anki_field_complete:
             if self._editor.data is not None and isinstance(self._editor.data, CardTemplateSide):
                 if self.popup().isVisible():
-                    # TBD (feature): reshow the popup with new list if Enter or Return just selected a special field
-                    #  prefix or field condition
                     if event.key() in (Qt.Key.Key_Enter, Qt.Key.Key_Return, Qt.Key.Key_Tab, Qt.Key.Key_Escape,
                                        Qt.Key.Key_Backtab, Qt.Key.Key_Left, Qt.Key.Key_Right):
                         # pass the key event to the QCompleter popup

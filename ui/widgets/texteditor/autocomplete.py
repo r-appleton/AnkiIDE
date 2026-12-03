@@ -18,9 +18,6 @@ VOID_HTML_TAGS = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'l
                   'track', 'wbr'}
 
 
-# TBD (feature): add a QCompleter popup menu for general HTML tag, attribute, CSS property, and JS completions
-# TBD (feature): auto complete Anki field conditions, ie. add closing tag if '#' or '^' used)
-
 class AutoComplete(QCompleter):
     def __init__(self, editor: TextEditor):
         super().__init__(editor)

@@ -3,6 +3,7 @@ from typing_extensions import TypeVar
 from model.note import NoteType
 from model.template import CardTemplate
 from ui.abstract_action import AbstractStateManager
+from ui.widgets.parameditor.editor import ParameterEditor
 from ui.widgets.treeview.treeview import TreeView
 
 T = TypeVar('T')
@@ -44,3 +45,15 @@ class ModelHasTemplates(ModelIsSelected):
 
     def _get_state(self) -> bool:
         return super()._get_state() and len(self._treeview.selected.templates)
+
+
+class ParameterIsSelected(AbstractStateManager):
+    def __init__(self, editor: ParameterEditor):
+        super().__init__()
+        self._editor = editor
+        self._editor.data_item_changed.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._editor.selectionModel().currentChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self.state = self._get_state()
+
+    def _get_state(self) -> bool:
+        return self._editor.selected is not None

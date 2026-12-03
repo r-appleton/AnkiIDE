@@ -2,9 +2,8 @@ from abc import abstractmethod
 from typing import TypeVar, Self
 
 from model.collector import Collector
-from model.text import EditableText
 
-T = TypeVar('T', bound=EditableText)
+T = TypeVar('T')
 
 
 class Datastore[T]:

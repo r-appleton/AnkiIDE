@@ -29,7 +29,6 @@ class Datamodel:
 
     def __init__(self, collector: type(Collector)):
         self.null = NullDatastore(collector)
-        # TBD (feature): only GUI uses parameterised, stylesheets and scripts
         self.collection = Collection(collector, AnkiDataLoader())
         self.parameterised = Collection(collector, LocalDataLoader())
         self.includes = IncludeManager(collector)

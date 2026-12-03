@@ -2,7 +2,6 @@ from enum import Enum
 from typing import Callable
 
 from model.text import EditableText
-from model.side import CardTemplateSide
 
 
 class ViewMode(Enum):
@@ -14,7 +13,7 @@ class ViewMode(Enum):
     DIFFS = (
         lambda x: x is not None and x.dirty,
         lambda x: x.diffs().comparison if isinstance(x, EditableText) else '',
-        lambda x: x.diffs().n > 0 if isinstance(x, CardTemplateSide) else x is not None and x.dirty,
+        lambda x: x.diffs().n > 0 if isinstance(x, EditableText) else x is not None and x.dirty,
         lambda x: False)
 
     def __init__(self,

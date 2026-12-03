@@ -32,7 +32,6 @@ class AbstractFilesTab(AbstractTab):
 
         self._editors.add_editor('Contents', self._mode)
         self._editors.addTab(self._uses, 'Uses')
-        self._editors.setTabsVisible(False)
 
         toolbar1 = self._get_file_toolbar()
         self._search = toolbar1.add_search_actions('Search for files containing', 100, self)
@@ -59,8 +58,6 @@ class AbstractFilesTab(AbstractTab):
         self._editors.currentChanged.connect(self.update_status_bar)
         # noinspection PyUnresolvedReferences
         self._listview.datastore.collector.edited.connect(self._item_edited)
-        # TBD: when deleted file is restored via 'revert all' need to ensure list is resorted
-        # TBD: editor does not show reversion when changes reverted in the Changes screen
 
     @abstractmethod
     def _get_file_toolbar(self) -> AbstractToolBar:
@@ -88,7 +85,7 @@ class AbstractFilesTab(AbstractTab):
         self._uses.model().invalidateFilter()
         item = self._listview.selected
         if item is None:
-            self._editors.set_tabs_data([None])
+            self._editors.set_tabs_data(None)
             self._editors.setTabsVisible(False)
         else:
             self._editors['Contents'].data = item

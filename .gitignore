@@ -25,6 +25,7 @@ dist/
 Thumbs.db
 
 # local data and project build files
+/todo.txt
 /data/includes/
 /data/parameterised.json
 /data/config.json

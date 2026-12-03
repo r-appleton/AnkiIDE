@@ -1,4 +1,4 @@
-from typing import cast
+from typing import cast, Callable
 
 from PySide6.QtWidgets import QTabWidget, QWidget
 
@@ -33,6 +33,11 @@ class MultiEditorTab(QTabWidget):
     def highlights(self) -> HighlightManager:
         return self._highlights
 
+    def addTab(self, widget: QWidget, name: str) -> int:
+        index = super().addTab(widget, name)
+        super().setTabVisible(index, False)
+        return index
+
     def add_editor(self, tabname: str, mode: ViewMode) -> None:
         editor = TextEditor(mode, self)
         self.addTab(editor, tabname)
@@ -51,11 +56,17 @@ class MultiEditorTab(QTabWidget):
         for i in range(0, self.count()):
             self.setTabVisible(i, state)
 
-    def set_tabs_data(self, data: list[EditableText | None]) -> None:
-        for i in range(0, len(data)):
+    def set_tabs_visible(self, callback: Callable[[str, Editor], bool]) -> None:
+        for i in range(0, self.count()):
             editor = self[i]
             if editor is not None:
-                editor.data = data[i]
+                self.setTabVisible(i, callback(self.tabText(i), editor))
+
+    def set_tabs_data(self, data: list[EditableText | None] | None) -> None:
+        for i in range(0, self.count() if data is None else len(data)):
+            editor = self[i]
+            if editor is not None:
+                editor.data = None if data is None else data[i]
 
     def set_tabs_mode(self, mode: ViewMode) -> None:
         for i in range(0, self.count()):

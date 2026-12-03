@@ -6,9 +6,6 @@ from ui.widgets.multi_editor_tab.tab import MultiEditorTab
 from ui.widgets.texteditor.editor import TextEditor
 
 
-# TBD: move non-text editor actions to MultiEditorTab package, and make TextEditAction superclass
-# TBD: use 'edited' flag on collector with data object in place os textChanged as general mechanism of notifications
-#  ... this needs _data_item_changed + collector slot moving to new subclass (too noisy for QPlainTextEdit states)
 class AbstractEditorStateManager(AbstractStateManager):
     def __init__(self, editors: MultiEditorTab):
         super().__init__()

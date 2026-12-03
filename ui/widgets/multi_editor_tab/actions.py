@@ -1,6 +1,7 @@
 from PySide6.QtCore import QObject
 
 from model.datamodel import Datamodel
+from model.editable import Editable
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.states import And
@@ -15,7 +16,10 @@ class RevertAction(AbstractAction):
         self._editors = editors
 
     def _execute(self) -> None:
-        if self._editors.editor.data.dirty:
+        if isinstance(self._editors.editor.data, Editable) and self._editors.editor.data.deleted:
+            datastore = Datamodel.instance.datastore(self._editors.editor.data)
+            datastore.recover(self._editors.editor.data)
+        elif self._editors.editor.data.dirty:
             with Datamodel.instance.datastore(self._editors.editor.data).collector as collector:
                 if self._editors.editor.data.revert():
                     collector.was_edited(self._editors.editor.data)

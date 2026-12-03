@@ -27,6 +27,7 @@ from ui.window.templates.statistics import CardTemplateStatisticsAction
 
 TABNAME_PARAMS = 'Parameters'
 
+
 class TabParameterised(AbstractCardTab):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(Datamodel.instance.parameterised, ViewMode.CONTENT, parent)
@@ -71,9 +72,7 @@ class TabParameterised(AbstractCardTab):
     def _set_editor_state(self, mode: ViewMode = None) -> None:
         super()._set_editor_state(mode)
         item = self._templates.selected
-        # TBD: should be managed by MultiEditorTab
         self._table.data = item
-        self._table.mode = self.mode
         self._editors.setTabVisible(TABNAME_PARAMS, item is not None and isinstance(item, CardTemplate))
 
     def _is_editor_visible(self, mode: ViewMode, editor: Editor) -> bool:

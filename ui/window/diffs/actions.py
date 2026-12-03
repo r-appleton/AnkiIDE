@@ -17,10 +17,7 @@ class DeleteNewFileAction(AbstractAction):
 
     def _execute(self) -> None:
         datastore = Datamodel.instance.datastore(self._listview.selected)
-        with datastore.collector as collector:
-            datastore.data.remove(self._listview.selected)
-            collector.was_deleted(self._listview.selected)
-            datastore.data.sort()
+        datastore.data.remove(self._listview.selected)
 
 
 class RestoreDeletedFileAction(AbstractAction):

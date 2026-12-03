@@ -14,10 +14,6 @@ from ui.widgets.texteditor.lsp.manager import LspManager
 if TYPE_CHECKING:
     from ui.widgets.texteditor.editor import TextEditor
 
-# TBD or preventing stale LSP hover replies from popping up if the user moves the mouse while lsp is still responding?
-# TBD (feature): show diagnostic error messages when hovering over red squiggly underlines
-# TBD (feature): add go-to-definition (Ctrl+Click) across buffers
-# TBD (feature): field info hover tooltips when hovering over {{FieldName}}
 
 from PySide6.QtCore import QEvent, QObject, QPoint, Qt, QTimer
 from PySide6.QtGui import QCursor

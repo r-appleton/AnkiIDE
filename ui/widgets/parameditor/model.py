@@ -1,3 +1,6 @@
+import copy
+import logging
+
 from PySide6.QtCore import QObject
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 
@@ -14,9 +17,6 @@ class ParameterModel(QStandardItemModel):
         self._template = None
         self._editing = False
         self.setColumnCount(3)
-        # TBD: when a param name is edited change name of all peer-level params
-        # TBD: when name changed ensure all names are the same at the same level
-        # TBD: for all param mutators need to change all corresponding params generated from same value
         self.itemChanged.connect(self._item_edited)
 
     def populate_from(self, item: NoteType | CardTemplate, mode: ViewMode) -> None:
@@ -53,6 +53,16 @@ class ParameterModel(QStandardItemModel):
 
     def _item_edited(self, item: QStandardItem) -> None:
         with Datamodel.instance.parameterised.collector as collector:
-            setattr(item.data()[0], item.data()[1], item.text())
+            edited = copy.deepcopy(item.data()[0])
+            for param in self._template.parameters:
+                self._patch_parameter(param, edited, item.data()[1], item.text())
             if not self._editing:
                 collector.was_edited(self._template)
+
+    def _patch_parameter(self, param: Parameter, edited: Parameter, attribute: str, value: str) -> None:
+        if param == edited or attribute == 'name' and param.name == edited.name:
+            logging.debug(f'setting {attribute}={value} for {param}')
+            setattr(param, attribute, value)
+
+        for child in param.children:
+            self._patch_parameter(child, edited, attribute, value)
