@@ -4,9 +4,9 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QStandardItem
 
 from model.datastores.datastore import Datastore
-from model.note import NoteType
-from model.side import CardTemplateSide
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.side import CardTemplateSide
+from model.anki.template import CardTemplate
 from ui.model.abstract_proxy_model import AbstractProxyModel
 
 

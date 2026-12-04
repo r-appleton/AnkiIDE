@@ -1,8 +1,8 @@
 from model.dataloaders.dataloader import DataLoader, Transaction
-from model.note import NoteType
+from model.anki.note import NoteType
 from model.parameter import Parameter
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 from model.text import EditableText
 
 

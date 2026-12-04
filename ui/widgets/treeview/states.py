@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QTreeView
 
-from model.template import CardTemplate
+from model.anki.template import CardTemplate
 from ui.abstract_action import AbstractStateManager
 from ui.widgets.treeview.treeview import TreeView
 

@@ -1,5 +1,5 @@
 from model.datamodel import Datamodel
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 from ui.widgets.multi_editor_tab.states import AbstractEditorStateManager
 from ui.widgets.multi_editor_tab.tab import MultiEditorTab
 

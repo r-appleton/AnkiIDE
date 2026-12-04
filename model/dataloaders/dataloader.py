@@ -4,11 +4,11 @@ from abc import abstractmethod
 from typing import TYPE_CHECKING, Self
 
 from model.parameter import Parameter
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 
 if TYPE_CHECKING:
-    from model.note import NoteType
+    from model.anki.note import NoteType
 
 
 # class to enable data to be saved at once or note type by note type

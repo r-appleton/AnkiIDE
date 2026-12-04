@@ -7,7 +7,7 @@ from ui.abstract_toolbar import AbstractToolBar
 from ui.model.abstract_proxy_model import AbstractProxyModel
 from ui.abstract_files_tab import AbstractFilesTab
 from ui.model.card_template_sides import CardTemplateSideModel
-from ui.window.blocks.actions import NewBlockAction, DeleteBlockAction, UpdateAction
+from ui.window.blocks.actions import NewBlockAction, DeleteBlockAction, UpdateAction, IncludesStatisticsAction
 
 
 class TabIncludes(AbstractFilesTab):
@@ -19,6 +19,11 @@ class TabIncludes(AbstractFilesTab):
         toolbar.addAction(NewBlockAction(self._get_datastore(), self))
         toolbar.addAction(DeleteBlockAction(self._listview, self))
         toolbar.addAction(UpdateAction(self._listview, self))
+        return toolbar
+
+    def _get_editor_toolbar(self) -> AbstractToolBar:
+        toolbar = super()._get_editor_toolbar()
+        toolbar.addAction(IncludesStatisticsAction(self._listview, self))
         return toolbar
 
     def _get_datastore(self) -> FileManager[TextFile]:

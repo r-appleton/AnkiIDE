@@ -6,7 +6,7 @@ from model.text import EditableText
 from model.language import Language
 
 if TYPE_CHECKING:
-    from model.note import NoteType
+    from model.anki.note import NoteType
 
 
 class Styling(EditableText):

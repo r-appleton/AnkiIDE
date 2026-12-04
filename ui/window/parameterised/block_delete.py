@@ -4,7 +4,7 @@ from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QMessageBox
 
 from model.datamodel import Datamodel
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.states import And
@@ -18,7 +18,7 @@ from ui.window.templates.states import SideContainsBlock
 
 class DeleteBlockContentsAction(AbstractAction):
     def __init__(self, editors: MultiEditorTab, parent: QObject | None = None):
-        super().__init__(Icon.BLOCK_DELETE, 'Remove block', 'Remove common block', parent)
+        super().__init__(Icon.BLOCK_DELETE, 'Remove block contents', 'Remove common block contents', parent)
         selectd = EditorTabIsSelected(editors, ['Front', 'Back'])
         self.state_manager(And([selectd, ContentMode(editors), HasText(editors), SideContainsBlock(editors)]))
         self.visibility_manager(selectd)
@@ -28,12 +28,13 @@ class DeleteBlockContentsAction(AbstractAction):
         side = cast(CardTemplateSide, self._editors.editor.data)
         includes = [include for include in Datamodel.instance.includes.data if side.contains(include)]
         if len(includes) == 0:
-            QMessageBox.information(self.parent(), 'Delete Common Block', 'Card template uses no common blocks')
+            msg = 'Card template uses no common blocks'
+            QMessageBox.information(self.parent(), 'Remove common block contents', msg)
             include = None
         elif len(includes) == 1:
             include = includes[0]
         else:
-            include = select_object(self.parent(), includes, 'Delete Common Block', 'Common Block')
+            include = select_object(self.parent(), includes, 'Remove common block contents', 'Common Block')
 
         if include is not None:
             editor = cast(TextEditor, self._editors.editor)
@@ -46,13 +47,11 @@ class DeleteBlockContentsAction(AbstractAction):
 
             if start == -1:
                 msg = f'The {include.start_marker} marker was not found'
-                QMessageBox.information(self.parent(), 'Delete Common Block', msg)
+                QMessageBox.information(self.parent(), 'Remove common block contents', msg)
             elif end == -1:
                 msg = f'The {include.end_marker} marker was not found'
-                QMessageBox.information(self.parent(), 'Delete Common Block', msg)
+                QMessageBox.information(self.parent(), 'Remove common block contents', msg)
             else:
-                start += len(include.start_marker)
-                end -= len(include.end_marker)
-                # +1 to leave \n
-                selection = editor.select(start + 1, end)
+                start, end = include.adjust_to_block_contents(editor.toPlainText(), start, end)
+                selection = editor.select(start, end)
                 selection.remove_selected_text()

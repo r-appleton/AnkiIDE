@@ -6,8 +6,8 @@ from PySide6.QtCore import Signal, QObject, Slot, QPoint
 
 from model.text import EditableText
 from model.settings import Settings
-from model.side import CardTemplateSide
-from model.styling import Styling
+from model.anki.side import CardTemplateSide
+from model.anki.styling import Styling
 from model.files.textfile import TextFile
 from ui.widgets.texteditor.lsp.client import SingleLanguageClient, _as_uri
 from ui.widgets.texteditor.lsp.javascript import JavascriptLanguageClient

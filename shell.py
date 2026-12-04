@@ -3,10 +3,10 @@ import traceback
 
 from model.datamodel import Datamodel
 from model.files.include import Include
-from model.note import NoteType
+from model.anki.note import NoteType
 from model.settings import Settings
-from model.side import CardTemplateSide
-from model.template import CardTemplate
+from model.anki.side import CardTemplateSide
+from model.anki.template import CardTemplate
 
 DASHLEN = 60
 

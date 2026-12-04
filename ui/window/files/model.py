@@ -4,8 +4,8 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QStandardItem
 
 from model.text import EditableText
-from model.note import NoteType
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.template import CardTemplate
 from model.files.textfile import TextFile
 from ui.model.abstract_proxy_model import AbstractProxyModel
 
@@ -13,6 +13,7 @@ from ui.model.abstract_proxy_model import AbstractProxyModel
 class FileUsageModel(AbstractProxyModel[NoteType | CardTemplate | EditableText, NoteType | TextFile]):
     def __init__(self, fn: Callable[[EditableText], bool], parent: QObject | None = None):
         super().__init__(fn, parent)
+        self.sort(0)
 
     def _create_model_item(self, item: NoteType | TextFile) -> QStandardItem | None:
         if isinstance(item, NoteType):

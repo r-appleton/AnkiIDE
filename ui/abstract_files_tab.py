@@ -10,8 +10,8 @@ from ui.abstract_toolbar import AbstractToolBar
 from ui.model.abstract_proxy_model import AbstractProxyModel
 from ui.model.files import FileModel
 from ui.widgets.multi_editor_tab.actions import RevertAction
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.multi_editor_tab.highlights import Highlight
-from ui.widgets.texteditor.selection import HighlightRole
 from ui.widgets.treeview.treeview import TreeView
 from ui.model.mode import ViewMode
 from ui.functions import frame_widget
@@ -38,16 +38,9 @@ class AbstractFilesTab(AbstractTab):
         self._search.search.connect(self._find)
         self._search.replace.connect(lambda t: self._get_datastore().replace(t[0], t[1]))
 
-        toolbar = AbstractToolBar(editors=self._editors)
-        toolbar.add_editor_actions(self)
-        toolbar.add_tree_actions(self._uses, self)
-        toolbar.add_spacer()
-        toolbar.add_mode_toggle_switch(self)
-        toolbar.addAction(RevertAction(self._editors, self))
-
         layout = QGridLayout()
         layout.addWidget(toolbar1, 0, 0)
-        layout.addWidget(toolbar, 0, 1)
+        layout.addWidget(self._get_editor_toolbar(), 0, 1)
         layout.addWidget(frame_widget(self._listview), 1, 0)
         layout.addWidget(self._editors, 1, 1)
         layout.setColumnStretch(0, 0)
@@ -62,6 +55,15 @@ class AbstractFilesTab(AbstractTab):
     @abstractmethod
     def _get_file_toolbar(self) -> AbstractToolBar:
         pass
+
+    def _get_editor_toolbar(self) -> AbstractToolBar:
+        toolbar = AbstractToolBar(editors=self._editors)
+        toolbar.add_editor_actions(self)
+        toolbar.add_tree_actions(self._uses, self)
+        toolbar.add_spacer()
+        toolbar.add_mode_toggle_switch(self)
+        toolbar.addAction(RevertAction(self._editors, self))
+        return toolbar
 
     @abstractmethod
     def _get_datastore(self) -> FileManager[TextFile]:

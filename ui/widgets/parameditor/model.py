@@ -5,9 +5,9 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 
 from model.datamodel import Datamodel
-from model.note import NoteType
+from model.anki.note import NoteType
 from model.parameter import Parameter
-from model.template import CardTemplate
+from model.anki.template import CardTemplate
 from ui.model.mode import ViewMode
 
 

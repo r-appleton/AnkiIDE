@@ -6,12 +6,13 @@ from PySide6.QtWidgets import QMessageBox
 from model.datamodel import Datamodel
 from model.files.include import Include
 from model.settings import Settings
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.states import And
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.texteditor.editor import TextEditor
-from ui.widgets.texteditor.selection import EditorSelection, HighlightRole
+from ui.widgets.texteditor.selection import EditorSelection
 from ui.widgets.texteditor.states import HasText
 from ui.functions import select_object
 from ui.widgets.multi_editor_tab.states import EditorTabIsSelected, ContentMode

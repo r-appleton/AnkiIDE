@@ -6,6 +6,7 @@ from model.datamodel import Datamodel
 from model.language import Language
 from model.settings import Settings
 from ui.widgets.multi_editor_tab.editor import Editor
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.texteditor.autoclose import AutoClose
 from ui.widgets.texteditor.autoindent import AutoIndent
 from ui.widgets.texteditor.anki_field_complete import AnkiFieldComplete
@@ -15,7 +16,7 @@ from ui.widgets.texteditor.line_numbers import LineNumbers
 from ui.widgets.texteditor.autocomplete import AutoComplete
 from ui.widgets.texteditor.lsp.manager import LspManager
 from ui.model.mode import ViewMode
-from ui.widgets.texteditor.selection import EditorSelection, HighlightRole
+from ui.widgets.texteditor.selection import EditorSelection
 from ui.functions import monospaced_font
 from ui.widgets.texteditor.syntax import SyntaxHighlighter
 

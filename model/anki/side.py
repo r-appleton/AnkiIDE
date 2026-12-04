@@ -7,11 +7,10 @@ from model.files.include import Include
 from model.language import Language
 
 if TYPE_CHECKING:
-    from model.template import CardTemplate
+    from model.anki.template import CardTemplate
 
 
 class CardTemplateSide(EditableText):
-
     def __init__(self, template: CardTemplate, name: str, contents: str | None = None):
         super().__init__(Language.HTML, contents)
         self.template = template

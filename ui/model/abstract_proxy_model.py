@@ -20,7 +20,6 @@ class AbstractProxyModel[C, T](QSortFilterProxyModel):
         self._filter = fn
         self._source = QStandardItemModel()
         self.setSourceModel(self._source)
-        self.sort(0)
 
     def add_datastore(self, datastore: Datastore) -> None:
         self.add_items(datastore.data)

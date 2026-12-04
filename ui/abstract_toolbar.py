@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QToolBar, QWidget, QSizePolicy, QTreeView
 
 from ui.abstract_tab import AbstractTab
 from ui.widgets.texteditor.actions import CopyAction, CutAction, PasteAction, RedoAction, UndoAction, HighlightAction
-from ui.widgets.mode_toggle_switch import ModeToggleSwitch
+from ui.widgets.mode_toggle.mode_toggle_switch import ModeToggleSwitch
 from ui.widgets.multi_editor_tab.states import EditorTabIsSelected
 from ui.widgets.multi_editor_tab.tab import MultiEditorTab
 from ui.widgets.search.actions import ReplaceAction, ClearAction

@@ -1,7 +1,7 @@
 from typing_extensions import TypeVar
 
-from model.note import NoteType
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.template import CardTemplate
 from ui.abstract_action import AbstractStateManager
 from ui.widgets.parameditor.editor import ParameterEditor
 from ui.widgets.treeview.treeview import TreeView

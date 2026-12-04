@@ -5,7 +5,7 @@ from PySide6.QtCore import SignalInstance
 
 from model.datamodel import Datamodel
 from model.files.textfile import TextFile
-from model.note import NoteType
+from model.anki.note import NoteType
 from ui.model.mode import ViewMode
 
 T = TypeVar('T')

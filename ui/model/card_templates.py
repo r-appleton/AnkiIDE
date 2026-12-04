@@ -6,8 +6,8 @@ from PySide6.QtGui import QStandardItem
 
 from model.datastores.datastore import Datastore
 from model.text import EditableText
-from model.note import NoteType
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.template import CardTemplate
 from ui.model.abstract_proxy_model import AbstractProxyModel
 
 

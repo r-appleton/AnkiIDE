@@ -4,9 +4,9 @@ from typing import Self, TypeVar, TYPE_CHECKING
 
 from model.dataloaders.null import NullDataLoader
 
-from model.note import NoteType
-from model.styling import Styling
-from model.template import CardTemplateSide, CardTemplate
+from model.anki.note import NoteType
+from model.anki.styling import Styling
+from model.anki.template import CardTemplateSide, CardTemplate
 from model.text import EditableText
 from model.files.textfile import TextFile
 

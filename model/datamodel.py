@@ -11,12 +11,12 @@ from model.text import EditableText
 from model.datastores.files import FileManager
 from model.files.include import Include
 from model.datastores.includes import IncludeManager
-from model.note import NoteType
+from model.anki.note import NoteType
 from model.files.script import Script
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 from model.files.stylesheet import Stylesheet
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 
 
 class Datamodel:

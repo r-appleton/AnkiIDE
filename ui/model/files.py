@@ -10,6 +10,7 @@ from ui.model.abstract_proxy_model import AbstractProxyModel
 class FileModel(AbstractProxyModel[TextFile, TextFile]):
     def __init__(self, fn: Callable[[TextFile], bool], parent: QObject | None = None):
         super().__init__(fn, parent)
+        self.sort(0)
 
     def _create_model_item(self, file: TextFile) -> QStandardItem:
         item = QStandardItem()

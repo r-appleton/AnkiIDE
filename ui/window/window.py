@@ -3,7 +3,7 @@ import sys
 from PySide6 import QtCore
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QApplication, QMainWindow, QTabWidget, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QMainWindow, QTabWidget, QLabel, QWidget, QMessageBox
 
 from model.datamodel import Datamodel
 from model.settings import APPNAME
@@ -96,5 +96,15 @@ class AnkiIdeMainWindow(QMainWindow):
         return lable
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if Datamodel.instance.dirty:
+            reply = QMessageBox.question(self.parent(),
+                                         'Close Anki IDE',
+                                         'There are unsaved changes<br/>Discard unsaved changes and close Anki IDE?',
+                                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                         QMessageBox.StandardButton.No)
+            if reply == QMessageBox.StandardButton.No:
+                event.ignore()
+                return
+
         LspManager.instance.shutdown()
         super().closeEvent(event)

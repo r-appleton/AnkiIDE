@@ -26,7 +26,7 @@ def parse_args() -> Namespace:
     parser.add_argument('--logging',     '-l', default='info',        help='Logging level (default is info)')
     parser.add_argument('--update',      '-u',                        help='Update common include block in all templates')
     parser.add_argument('--uses',                                     help='Find templates that use the common include block')
-    args =  parser.parse_args()
+    args = parser.parse_args()
 
     if args.logging is not None:
         logging.basicConfig(format='%(levelname)s: %(message)s', level=args.logging.upper())

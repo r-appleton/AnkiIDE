@@ -5,9 +5,9 @@ from typing import Self
 from model.collector import Collector
 from model.dataloaders.anki import DataLoader
 from model.datastores.datastore import Datastore
-from model.note import NoteType
+from model.anki.note import NoteType
 from model.files.include import Include
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 
 
 @dataclass

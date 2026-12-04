@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QCompleter, QStyledItemDelegate, QWidget, QStyleOp
 
 from model.parameter import Parameter
 from model.settings import Settings
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 
 if TYPE_CHECKING:
     from ui.widgets.texteditor.editor import TextEditor

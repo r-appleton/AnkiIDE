@@ -1,8 +1,8 @@
 from PySide6.QtWidgets import QWidget
 
 from model.datastores.collection import Collection
-from model.note import NoteType
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.template import CardTemplate
 from ui.abstract_tab import AbstractTab
 from ui.model.mode import ViewMode
 from ui.widgets.multi_editor_tab.editor import Editor

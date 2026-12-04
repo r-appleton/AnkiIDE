@@ -2,7 +2,7 @@ from PySide6.QtGui import QTextFormat, QTextCharFormat
 from PySide6.QtWidgets import QPlainTextEdit, QTextEdit
 
 from model.settings import Settings
-from ui.widgets.texteditor.selection import HighlightRole
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 
 """Applies a highlight background color behind only the active cursor line."""
 

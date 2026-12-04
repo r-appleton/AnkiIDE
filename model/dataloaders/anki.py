@@ -11,11 +11,11 @@ from model.dataloaders.dataloader import DataLoader, Transaction
 from model.text import EditableText
 from model.parameter import Parameter
 from model.settings import Settings
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 
 if TYPE_CHECKING:
-    from model.note import NoteType
+    from model.anki.note import NoteType
 
 
 class AnkiDataLoaderTransaction(Transaction):
@@ -28,13 +28,20 @@ class AnkiDataLoaderTransaction(Transaction):
             for template in model.templates:
                 if template.dirty:
                     saved.append(template)
-                    data[template.name] = {}
-                    for side in [template.front, template.back]:
-                        if side.dirty:
-                            data[template.name][side.name] = side.contents()
+                    if template.new:
+                        # add new template (generated from parameters)
+                        params = {'name': template.name}
+                        for side in [template.front, template.back]:
+                            params[side.name] = side.contents()
                             side.saved()
+                        AnkiDataLoader.anki('modelTemplateAdd', {'modelName': model.name, 'template': params})
+                    else:
+                        data[template.name] = {}
+                        for side in [template.front, template.back]:
+                            if side.dirty:
+                                data[template.name][side.name] = side.contents()
+                                side.saved()
 
-            # TBD: add new templates (generated from parameters)
             AnkiDataLoader.anki('updateModelTemplates', {'model': {'name': model.name, 'templates': data}})
             if model.styling.dirty:
                 params = {'model': {'name': model.name, 'css': model.styling.contents()}}
@@ -44,7 +51,6 @@ class AnkiDataLoaderTransaction(Transaction):
 
 
 class AnkiDataLoader(DataLoader):
-    # TBD: update my Anki desktop and use new v1 AnkiConnect API
     @staticmethod
     def anki(action: str, params=None):
         # ============================================================
@@ -82,7 +88,7 @@ class AnkiDataLoader(DataLoader):
 
     def models(self) -> list[NoteType]:
         logging.debug('loading Anki note types')
-        from model.note import NoteType
+        from model.anki.note import NoteType
         return [NoteType(name, self) for name in self.anki('modelNames')]
 
     def fields(self, model: NoteType) -> list[str]:

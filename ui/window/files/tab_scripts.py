@@ -3,8 +3,8 @@ from PySide6.QtWidgets import QWidget
 from model.datamodel import Datamodel
 from model.text import EditableText
 from model.datastores.files import FileManager
-from model.note import NoteType
-from model.template import CardTemplate
+from model.anki.note import NoteType
+from model.anki.template import CardTemplate
 from model.files.textfile import TextFile
 from ui.abstract_toolbar import AbstractToolBar
 from ui.model.abstract_proxy_model import AbstractProxyModel

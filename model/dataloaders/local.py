@@ -11,14 +11,14 @@ from model.dataloaders.anki import AnkiDataLoader
 from model.dataloaders.dataloader import DataLoader, Transaction
 from model.text import EditableText
 from model.settings import Settings
-from model.side import CardTemplateSide
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.side import CardTemplateSide
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 from ui.functions import unique
 from model.parameter import Parameter
 
 if TYPE_CHECKING:
-    from model.note import NoteType
+    from model.anki.note import NoteType
     from model.datamodel import Datamodel
 
 
@@ -85,7 +85,8 @@ class LocalDataTransaction(Transaction):
                     # if we have then it means that all of the blocks have been processed
                     break
                 previous.append(start)
-                side.replace_all(text[:start + len(include.start_marker)] + text[end - len(include.end_marker):])
+                start, end = include.adjust_to_block_contents(text, start, end)
+                side.replace_all(text[:start] + text[end:])
         return side.contents()
 
     @staticmethod
@@ -141,7 +142,7 @@ class LocalDataLoader(DataLoader):
 
     def models(self) -> list[NoteType]:
         logging.debug('loading parameterised note types')
-        from model.note import NoteType
+        from model.anki.note import NoteType
         return [NoteType(name, self) for name in AnkiDataLoader.anki('modelNames')]
 
     def fields(self, model: NoteType) -> list[str]:

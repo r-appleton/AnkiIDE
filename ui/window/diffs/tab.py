@@ -3,7 +3,7 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QWidget, QGridLayout, QVBoxLayout, QLabel, QHBoxLayout, QToolButton
 
 from model.datamodel import Datamodel
-from model.template import CardTemplate
+from model.anki.template import CardTemplate
 from model.files.textfile import TextFile
 from ui.abstract_card_tab import AbstractCardTab
 from ui.abstract_toolbar import AbstractToolBar

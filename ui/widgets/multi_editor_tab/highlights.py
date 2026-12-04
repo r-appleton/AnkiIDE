@@ -1,7 +1,7 @@
 from model.files.include import Include
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.texteditor.editor import TextEditor
-from ui.widgets.texteditor.selection import HighlightRole
 
 
 class Highlight:

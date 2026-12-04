@@ -4,17 +4,15 @@ from PySide6.QtWidgets import QWidget, QGridLayout
 
 from model.datamodel import Datamodel
 from model.text import EditableText
-from model.template import CardTemplate
+from model.anki.template import CardTemplate
 from ui.abstract_card_tab import AbstractCardTab
 from ui.abstract_toolbar import AbstractToolBar
 from ui.widgets.multi_editor_tab.actions import RevertAction
 from ui.widgets.multi_editor_tab.editor import Editor
-from ui.widgets.texteditor.selection import HighlightRole
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.multi_editor_tab.highlights import Highlight
-from ui.window.templates.block_highlight import BlockHighlightAction
+from ui.window.templates.actions import BlockHighlightAction, CardTemplateStatisticsAction, BlockInsertAction
 from ui.window.templates.block_delete import BlockDeleteAction
-from ui.window.templates.block_insert import BlockInsertAction
-from ui.window.templates.statistics import CardTemplateStatisticsAction
 from ui.widgets.texteditor.editor import TextEditor
 from ui.model.mode import ViewMode
 from ui.functions import frame_widget

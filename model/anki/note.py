@@ -3,8 +3,8 @@ from typing import Self
 
 from model.dataloaders.dataloader import DataLoader
 from model.text import EditableText
-from model.styling import Styling
-from model.template import CardTemplate
+from model.anki.styling import Styling
+from model.anki.template import CardTemplate
 
 
 @total_ordering

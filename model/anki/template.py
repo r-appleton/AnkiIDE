@@ -5,10 +5,10 @@ from functools import total_ordering
 from typing import Self, TYPE_CHECKING
 
 from model.parameter import Parameter
-from model.side import CardTemplateSide
+from model.anki.side import CardTemplateSide
 
 if TYPE_CHECKING:
-    from model.note import NoteType
+    from model.anki.note import NoteType
 
 
 @total_ordering

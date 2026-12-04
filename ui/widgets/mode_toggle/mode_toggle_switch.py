@@ -3,7 +3,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget, QLabel, QHBoxLayout, QSizePolicy
 
 from ui.model.mode import ViewMode
-from ui.widgets.toggle_switch import ToggleSwitch
+from ui.widgets.mode_toggle.toggle_switch import ToggleSwitch
 
 
 class ModeToggleSwitch(QWidget):

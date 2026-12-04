@@ -4,26 +4,22 @@ from PySide6.QtWidgets import QGridLayout, QWidget
 
 from model.datamodel import Datamodel
 from model.text import EditableText
-from model.template import CardTemplate
+from model.anki.template import CardTemplate
 from ui.abstract_card_tab import AbstractCardTab
 from ui.abstract_toolbar import AbstractToolBar
 from ui.widgets.multi_editor_tab.actions import RevertAction
 from ui.widgets.multi_editor_tab.editor import Editor
+from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
 from ui.widgets.texteditor.editor import TextEditor
 from ui.model.mode import ViewMode
 from ui.functions import frame_widget
-from ui.widgets.texteditor.selection import HighlightRole
 from ui.widgets.multi_editor_tab.highlights import Highlight
-from ui.window.parameterised.parameter_add import NewParameterAction
-from ui.window.parameterised.parameter_delete import DeleteParameterAction
+from ui.window.parameterised.actions import InsertBlockMarkersAction, NewParameterAction, DeleteParameterAction, \
+    NewTemplateAction, DeleteTemplateAction
 from ui.window.parameterised.regenerate import RegenerateAction
 from ui.window.parameterised.block_delete import DeleteBlockContentsAction
-from ui.window.parameterised.block_insert import InsertBlockMarkersAction
-from ui.window.parameterised.template_add import NewTemplateAction
-from ui.window.parameterised.template_delete import DeleteTemplateAction
 from ui.widgets.parameditor.editor import ParameterEditor
-from ui.window.templates.block_highlight import BlockHighlightAction
-from ui.window.templates.statistics import CardTemplateStatisticsAction
+from ui.window.templates.actions import BlockHighlightAction, CardTemplateStatisticsAction
 
 TABNAME_PARAMS = 'Parameters'
 
