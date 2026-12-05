@@ -53,9 +53,12 @@ class ParameterModel(QStandardItemModel):
 
     def _item_edited(self, item: QStandardItem) -> None:
         with Datamodel.instance.parameterised.collector as collector:
+            toplevel = item.data()[0]
+            while toplevel.parent is not None:
+                toplevel = toplevel.parent
+
             edited = copy.deepcopy(item.data()[0])
-            for param in self._template.parameters:
-                self._patch_parameter(param, edited, item.data()[1], item.text())
+            self._patch_parameter(toplevel, edited, item.data()[1], item.text())
             if not self._editing:
                 collector.was_edited(self._template)
 

@@ -47,12 +47,13 @@ class DialogParameter(QDialog):
 
     def accept(self) -> None:
         super().accept()
-        param = Parameter(self._name.text(), self._value.text(), self._mapping.text())
         model = cast(ParameterModel, self._editor.model())
 
         if self._editor.selected is None:
+            param = Parameter(None, self._name.text(), self._value.text(), self._mapping.text())
             self._editor.data.parameters.append(param)
             model.add_parameters([param], None, ViewMode.CONTENT)
         else:
-            self._editor.selected.data()[0].children.append(param)
+            parent = self._editor.selected.data()[0]
+            param = Parameter(parent, self._name.text(), self._value.text(), self._mapping.text())
             model.add_parameters([param], self._editor.selected, ViewMode.CONTENT)

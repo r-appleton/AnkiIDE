@@ -16,9 +16,12 @@ class ParameterValue:
 
 
 class Parameter(Editable[ParameterValue]):
-    def __init__(self, name: str, value: str, mapping: str | None = None, new: bool = False):
+    def __init__(self, parent: Self | None, name: str, value: str, mapping: str | None = None, new: bool = False):
         super().__init__(ParameterValue(name, value, value if mapping is None else mapping), new)
+        self._parent = parent
         self.children = []
+        if parent is not None:
+            self._parent.children.append(self)
 
     def __str__(self) -> str:
         return str(self._current_contents)
@@ -37,6 +40,10 @@ class Parameter(Editable[ParameterValue]):
             if child.dirty:
                 return True
         return False
+
+    @property
+    def parent(self) -> Self:
+        return self._parent
 
     @property
     def name(self) -> str:
@@ -75,12 +82,14 @@ class Parameter(Editable[ParameterValue]):
         else:
             return self.value
 
-    def append(self, parent: str, param: Self) -> None:
+    def find(self, parent: str) -> list[Self]:
+        params = []
         if self.name == parent:
-            self.children.append(param)
+            params.append(self)
         else:
             for child in self.children:
-                child.append(parent, param)
+                params.extend(child.find(parent))
+        return params
 
     def expand(self) -> list[list[Self]]:
         if len(self.children) == 0:

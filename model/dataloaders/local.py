@@ -175,13 +175,15 @@ class LocalDataLoader(DataLoader):
                     # it is assumed that the number of names and number of value sets matches
                     # (will do if saved from this tool)
                     for v in values[i]:
-                        # if value is a list it is a value + mapping pair
-                        param = Parameter(name, v[0], v[1]) if isinstance(v, list) else Parameter(name, v)
                         if i == 0:
                             # top-level parameter
+                            # if value is a list it is a value + mapping pair
+                            param = Parameter(None, name, v[0], v[1] if isinstance(v, list) else v)
                             parameters.append(param)
                         else:
-                            parameters[-1].append(data['names'][i - 1], param)
+                            for parent in parameters[-1].find(data['names'][i - 1]):
+                                # if value is a list it is a value + mapping pair
+                                Parameter(parent, name, v[0], v[1] if isinstance(v, list) else v)
 
         return parameters
 
