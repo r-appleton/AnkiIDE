@@ -138,7 +138,7 @@ class TextEditor(Editor, QPlainTextEdit):
             self.setEnabled(False)
         else:
             self.setPlainText(self._mode.editor_content(self._data))
-            self.setEnabled(self._mode.editor_enabled(self._data))
+            self.setEnabled(True)
 
     def _text_changed(self) -> None:
         if self._data is not None:

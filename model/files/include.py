@@ -35,10 +35,14 @@ class Include(TextFile):
         lines.append(whitespace + self.end_marker)
         return '\n'.join(lines)
 
-    def adjust_to_block_contents(self, text: str, start: int, end: int) -> tuple[int, int]:
+    def adjust_to_block_contents(self, text: str, start: int, end: int) -> tuple[int, int, str]:
+        whitespace = ''
+        if start > 0:
+            newline = text.rfind('\n', 0, start)
+            if newline > -1:
+                indent = start - newline - 1
+                whitespace = ' ' * indent if indent > 0 else ''
         start += len(self.start_marker)
         end -= len(self.end_marker)
         # +1 to leave \n (if was a multi line definition)
-        if text[start] == '\n':
-            start += 1
-        return start, end
+        return (start + 1, end, whitespace) if text[start] == '\n' else (start, end, whitespace)

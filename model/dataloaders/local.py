@@ -85,8 +85,8 @@ class LocalDataTransaction(Transaction):
                     # if we have then it means that all of the blocks have been processed
                     break
                 previous.append(start)
-                start, end = include.adjust_to_block_contents(text, start, end)
-                side.replace_all(text[:start] + text[end:])
+                start, end, whitespace = include.adjust_to_block_contents(text, start, end)
+                side.replace_all(text[:start] + whitespace + text[end:])
         return side.contents()
 
     @staticmethod

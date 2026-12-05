@@ -35,3 +35,8 @@ class EditorSelection:
     def remove_selected_text(self) -> None:
         self._cursor.removeSelectedText()
         self._editor.setTextCursor(self._cursor)
+
+    def replace_selected_text(self, text: str) -> None:
+        self._cursor.removeSelectedText()
+        self._cursor.insertText(text)
+        self._editor.setTextCursor(self._cursor)

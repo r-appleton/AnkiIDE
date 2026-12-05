@@ -8,20 +8,16 @@ class ViewMode(Enum):
     CONTENT = (
         lambda x: True,
         lambda x: x.contents(),
-        lambda x: True,
         lambda x: True)
     DIFFS = (
         lambda x: x is not None and x.dirty,
         lambda x: x.diffs().comparison if isinstance(x, EditableText) else '',
-        lambda x: x.diffs().n > 0 if isinstance(x, EditableText) else x is not None and x.dirty,
-        lambda x: False)
+        lambda x: x.diffs().n > 0 if isinstance(x, EditableText) else x is not None and x.dirty)
 
     def __init__(self,
                  editable_filter: Callable[[EditableText], bool],
                  content: Callable[[EditableText], str],
-                 visible: Callable[[EditableText], bool],
-                 enabled: Callable[[EditableText], bool]):
+                 visible: Callable[[EditableText], bool]):
         self.editable_filter = editable_filter
         self.editor_content = content
         self.editor_visible = visible
-        self.editor_enabled = enabled

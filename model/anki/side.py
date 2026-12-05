@@ -61,7 +61,12 @@ class CardTemplateSide(EditableText):
             raise RuntimeError(f'{self.fullname()}\n{include.end_marker} occurs before {include.start_marker}.')
         else:
             # update block content
-            block = include.shared_block()
+            indent = 0
+            if start > 0:
+                newline = self._current_contents.rfind('\n', 0, start)
+                if newline > -1:
+                    indent = start - newline - 1
+            block = include.shared_block(indent).strip()
             contents = self._current_contents[:start] + block + self._current_contents[end:]
             changed = contents != self._current_contents
             if changed:

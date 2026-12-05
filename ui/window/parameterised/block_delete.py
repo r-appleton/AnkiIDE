@@ -52,6 +52,6 @@ class DeleteBlockContentsAction(AbstractAction):
                 msg = f'The {include.end_marker} marker was not found'
                 QMessageBox.information(self.parent(), 'Remove common block contents', msg)
             else:
-                start, end = include.adjust_to_block_contents(editor.toPlainText(), start, end)
+                start, end, whitespace = include.adjust_to_block_contents(editor.toPlainText(), start, end)
                 selection = editor.select(start, end)
-                selection.remove_selected_text()
+                selection.replace_selected_text(whitespace)
