@@ -79,22 +79,25 @@ class LspManager(QObject):
         return _as_uri(self._workspace_dir / filename) in self._uri_to_name
 
     def register_buffer(self, filename: str, lang: Language, text: str) -> None:
-        self._servers[lang].register_document(self._get_uri(filename), lang, text)
+        if lang in self._servers:
+            self._servers[lang].register_document(self._get_uri(filename), lang, text)
 
     def update_buffer(self, filename: str, lang: Language, text: str) -> None:
-        self._servers[lang].update_document(self._get_uri(filename), text)
+        if lang in self._servers:
+            self._servers[lang].update_document(self._get_uri(filename), text)
 
     def request_completions(self, filename: str, lang: Language, line: int, char: int, trigger: str = None) -> None:
-        self._servers[lang].request_completions(self._get_uri(filename), line, char, trigger)
+        if lang in self._servers:
+            self._servers[lang].request_completions(self._get_uri(filename), line, char, trigger)
 
     def request_folding_ranges(self, filename: str, lang: Language) -> None:
-        uri = self._get_uri(filename)
         if lang in self._servers:
+            uri = self._get_uri(filename)
             self._servers[lang].request_folding_ranges(uri)
 
     def request_hover_tooltip(self, filename: str, lang: Language, line: int, char: int, pos: QPoint, seq: int) -> None:
-        uri = self._get_uri(filename)
         if lang in self._servers:
+            uri = self._get_uri(filename)
             self._servers[lang].request_hover_tooltip(uri, line, char, pos, seq)
 
     def _get_uri(self, filename: str) -> str:
