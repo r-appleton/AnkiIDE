@@ -29,6 +29,9 @@ class TabParameterised(AbstractCardTab):
         super().__init__(Datamodel.instance.parameterised, ViewMode.CONTENT, parent)
         self._highlight = None
 
+        # sort parameterised templates by name
+        self._templates.model().sort(0)
+
         self._table = ParameterEditor(self.mode, self)
         self._editors.addTab(self._table, TABNAME_PARAMS)
 

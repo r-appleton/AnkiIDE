@@ -44,8 +44,7 @@ class NewParameterAction(AbstractAction):
                  parent: QObject | None = None):
         super().__init__(Icon.PARAMETER, 'Add parameter', 'Add new parameter', parent)
         selected = EditorTabIsSelected(editors, ['Parameters'])
-        self.state_manager(And([selected, TreeViewSelectedIsTemplate(treeview), TreeViewHasData(table),
-                                ContentMode(editors)]))
+        self.state_manager(And([selected, TreeViewSelectedIsTemplate(treeview), ContentMode(editors)]))
         self.visibility_manager(selected)
         self._table = table
         self._treeview = treeview

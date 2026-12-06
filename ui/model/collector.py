@@ -31,7 +31,7 @@ class GuiCollector(Collector[T], QObject):
         QObject.__init__(self)
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> bool:
-        logging.debug('{id(self)}: emiting signals')
+        logging.debug(f'{id(self)}: emiting signals')
         # nb. (unavoidably) the TextEditor can affect the datastore state as a result of the signals emitted
         has_changed = len(self.additions) > 0 or len(self.deletions) > 0
 
