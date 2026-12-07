@@ -111,14 +111,13 @@ class DeleteParameterAction(AbstractAction):
                                          QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                                          QMessageBox.StandardButton.No)
             if reply == QMessageBox.StandardButton.Yes:
-                if item.parent() is None:
-                    logging.debug(f'deleting top level parameter {param}')
-                    template.parameters.remove(param)
-                    self._table.model().removeRow(item.row())
-                else:
-                    logging.debug(f'deleting {param} from {item.parent()}')
-                    item.parent().data()[0].children.remove(param)
-                    item.parent().removeRow(item.row())
+                with Datamodel.instance.parameterised.collector as collector:
+                    if item.parent() is None:
+                        logging.debug(f'deleting top level parameter {param}')
+                    else:
+                        logging.debug(f'deleting {param} from {item.parent()}')
+                    param.delete()
+                    collector.was_edited(template)
 
 
 class NewVariableAction(AbstractAction):

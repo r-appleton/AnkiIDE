@@ -95,21 +95,25 @@ class LocalDataTransaction(Transaction):
     @staticmethod
     def _save_parameters(template: CardTemplate) -> dict[str: list[str | list[list[[str | list[str]]]]]]:
         data = {'names': [], 'values': []}
-        for param in template.parameters:
-            sets = param.expand()
-            for i in range(0, len(sets)):
-                rows = []
-                for j in range(0, len(sets[i])):
-                    rows.append([])
-                    if len(data['names']) == j:
-                        data['names'].append(sets[i][j].name)
-                for j in range(0, len(sets[i])):
-                    values = []
-                    for k in range(0, len(sets)):
-                        values.append(sets[k][j].json_value())
-                    rows[j].extend(unique(values))
-                if rows not in data['values']:
-                    data['values'].append(rows)
+        for param in template.parameters[:]:
+            if param.deleted:
+                template.parameters.remove(param)
+            else:
+                sets = param.expand()
+                for i in range(0, len(sets)):
+                    rows = []
+                    for j in range(0, len(sets[i])):
+                        rows.append([])
+                        if len(data['names']) == j:
+                            data['names'].append(sets[i][j].name)
+                    for j in range(0, len(sets[i])):
+                        values = []
+                        for k in range(0, len(sets)):
+                            values.append(sets[k][j].json_value())
+                        rows[j].extend(unique(values))
+                    if rows not in data['values']:
+                        data['values'].append(rows)
+                param.saved()
         return data
 
     @staticmethod

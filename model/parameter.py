@@ -84,15 +84,18 @@ class Parameter(Editable[ParameterValue]):
 
     def find(self, parent: str) -> list[Self]:
         params = []
-        if self.name == parent:
-            params.append(self)
-        else:
-            for child in self.children:
-                params.extend(child.find(parent))
+        if not self.deleted:
+            if self.name == parent:
+                params.append(self)
+            else:
+                for child in self.children:
+                    params.extend(child.find(parent))
         return params
 
     def expand(self) -> list[list[Self]]:
-        if len(self.children) == 0:
+        if self.deleted:
+            return []
+        elif len(self.children) == 0:
             return [[self]]
         else:
             sets = []
@@ -109,3 +112,8 @@ class Parameter(Editable[ParameterValue]):
                 child.revert()
             return True
         return False
+
+    def saved(self) -> None:
+        super().saved()
+        for child in self.children:
+            child.saved()

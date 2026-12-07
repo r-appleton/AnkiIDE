@@ -30,12 +30,13 @@ class ParameterModel(QStandardItemModel):
 
     def add_parameters(self, params: list[Parameter], parent: QStandardItem | None, mode: ViewMode) -> None:
         for param in params:
-            item = self._create_item(param, 'value', mode)
-            mapping = self._create_item(param, 'mapping', mode)
-            name = self._create_item(param, 'name', mode)
-            (self if parent is None else parent).appendRow([item, mapping, name])
-            if len(param.children):
-                self.add_parameters(param.children, item, mode)
+            if not param.deleted or mode == ViewMode.DIFFS:
+                item = self._create_item(param, 'value', mode)
+                mapping = self._create_item(param, 'mapping', mode)
+                name = self._create_item(param, 'name', mode)
+                (self if parent is None else parent).appendRow([item, mapping, name])
+                if len(param.children):
+                    self.add_parameters(param.children, item, mode)
 
     @staticmethod
     def _create_item(param: Parameter, propname: str, mode: ViewMode) -> QStandardItem:

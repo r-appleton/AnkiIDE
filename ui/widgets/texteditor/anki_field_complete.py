@@ -299,10 +299,12 @@ class AnkiFieldComplete(QCompleter):
                     if p.name not in names:
                         names.append(p.name)
                     for child in p.children:
-                        _add_param_names(child)
+                        if not child.deleted:
+                            _add_param_names(child)
 
                 for param in side.template.parameters:
-                    _add_param_names(param)
+                    if not param.deleted:
+                        _add_param_names(param)
 
                 for name in sorted(names):
                     item = QStandardItem(name)
