@@ -5,7 +5,6 @@ from PySide6.QtCore import QObject, Qt
 from PySide6.QtWidgets import QMessageBox, QInputDialog
 
 from model.datamodel import Datamodel
-from model.datastores.collection import Collection
 from model.anki.template import CardTemplate
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
@@ -25,38 +24,36 @@ from ui.window.parameterised.states import ParameterIsSelected, TemplateIsSelect
 
 
 class NewTemplateAction(AbstractAction):
-    def __init__(self, collection: Collection, treeview: TreeView, parent: QObject | None = None):
+    def __init__(self, treeview: TreeView, parent: QObject | None = None):
         super().__init__(Icon.BLOCK_NEW, 'New template', 'Add new parameterised template', parent)
         self.state_manager(ModelIsSelected(treeview))
-        self._collection = collection
         self._treeview = treeview
 
     def _execute(self) -> None:
-        names = [t.name for t in self._treeview.selected.templates]
         name, ok = QInputDialog.getText(self.parent().parent(), 'New Template', 'Name:')
         if ok:
             # name must be unique
-            if name in names:
+            if name in [t.name for t in self._treeview.selected.templates]:
                 QMessageBox.information(self.parent(), 'New Template', f'{name} already exists')
             else:
-                template = CardTemplate(self._treeview.selected, name, None, None, True)
-                with self._collection.collector as collector:
+                with Datamodel.instance.parameterised.collector as collector:
                     # only add to data store: file is created when all data is saved
+                    print(f'{self._treeview.selected}, parameterised? {self._treeview.selected.parameterised}')
+                    template = CardTemplate(self._treeview.selected, name, None, None, True)
                     self._treeview.selected.templates.append(template)
                     collector.was_added(template)
 
 
 class DeleteTemplateAction(AbstractAction):
-    def __init__(self, collection: Collection, treeview: TreeView, parent: QObject | None = None):
+    def __init__(self, treeview: TreeView, parent: QObject | None = None):
         super().__init__(Icon.BLOCK_DELETE, 'Delete template', 'Delete parameterised template', parent)
         self.state_manager(TemplateIsSelected(treeview))
-        self._collection = collection
         self._treeview = treeview
 
     def _execute(self) -> None:
-        template = self._treeview.selected
-        with self._collection.collector as collector:
-            template.model.templates.remove(template)
+        with Datamodel.instance.parameterised.collector as collector:
+            template = self._treeview.selected
+            template.model.delete(template)
             collector.was_deleted(template)
 
 

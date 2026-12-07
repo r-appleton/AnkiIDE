@@ -39,8 +39,8 @@ class TabParameterised(AbstractCardTab):
         self._editors.addTab(self._vars, TABNAME_VARS)
 
         toolbar1 = AbstractToolBar()
-        toolbar1.addAction(NewTemplateAction(Datamodel.instance.parameterised, self._templates, self))
-        toolbar1.addAction(DeleteTemplateAction(Datamodel.instance.parameterised, self._templates, self))
+        toolbar1.addAction(NewTemplateAction(self._templates, self))
+        toolbar1.addAction(DeleteTemplateAction(self._templates, self))
         toolbar1.addAction(RegenerateAction(self._templates, self))
         self._search = toolbar1.add_search_actions('Search for templates containing', 100, self)
         self._search.search.connect(self._find)

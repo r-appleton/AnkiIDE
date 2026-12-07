@@ -162,7 +162,7 @@ class LocalDataLoader(DataLoader):
     def models(self) -> list[NoteType]:
         logging.debug('loading parameterised note types')
         from model.anki.note import NoteType
-        return [NoteType(name, self) for name in AnkiDataLoader.anki('modelNames')]
+        return [NoteType(name, self) for name in self._data.keys()]
 
     def fields(self, model: NoteType) -> list[str]:
         return self._delegate.fields(model)

@@ -96,3 +96,6 @@ class NoteType:
                     template.revert()
             return True
         return False
+
+    def delete(self, template: CardTemplate) -> None:
+        self.templates.remove(template)

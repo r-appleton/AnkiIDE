@@ -11,50 +11,64 @@ from model.anki.template import CardTemplate
 from ui.model.abstract_proxy_model import AbstractProxyModel
 
 
-class CardTemplateModel(AbstractProxyModel[NoteType | CardTemplate | EditableText, NoteType | CardTemplate]):
+class CardTemplateModel(AbstractProxyModel[NoteType | CardTemplate | EditableText, NoteType]):
     def __init__(self, datastore: Datastore, fn: Callable[[EditableText], bool], parent: QObject | None = None):
         super().__init__(fn, parent)
         self.add_datastore(datastore)
 
-    def _create_model_item(self, item: NoteType | CardTemplate) -> QStandardItem | None:
-        if isinstance(item, NoteType):
+    # the collector emits NoteTypes, if a template was changed it will have templates (none if the NoteType was changed)
+    def _create_model_item(self, model: NoteType) -> QStandardItem | None:
+        if not len(model.templates):
+            # no templates when adding a new parameterised note type
             i1 = QStandardItem()
-            i1.setText(item.name)
-            i1.setData(item)
+            i1.setText(model.name)
+            i1.setData(model)
             i1.setEditable(False)
-            for template in item.templates:
-                i2 = QStandardItem()
-                i2.setText(template.name)
-                i2.setData(template)
-                i2.setEditable(False)
-                i1.appendRow(i2)
-            return i1 if i1.rowCount() > 0 else None
-        elif isinstance(item, CardTemplate):
-            for i in range(0, self._source.rowCount()):
-                i1 = self._source.itemFromIndex(self._source.index(i, 0))
-                if i1 is not None and i1.data() == item.model:
+            return i1
+        else:
+            i1 = self._find_model_item(model)
+            if i1 is None:
+                # this is the case when initializing
+                i1 = QStandardItem()
+                i1.setText(model.name)
+                i1.setData(model)
+                i1.setEditable(False)
+                for template in model.templates:
                     i2 = QStandardItem()
-                    i2.setText(item.name)
-                    i2.setData(item)
+                    i2.setText(template.name)
+                    i2.setData(template)
                     i2.setEditable(False)
                     i1.appendRow(i2)
-                    break
-            return None
-        else:
-            return None
+                return i1
+            else:
+                # a template may have been added
+                for template in model.templates:
+                    # check if this is a new template, or was previously added (nb. template names cannot change)
+                    exists = False
+                    for i in range(0, i1.rowCount()):
+                        child = i1.child(i, 0)
+                        if child is not None and child.data() == template:
+                            exists = True
 
-    def _delete_model_item(self, item: NoteType | CardTemplate) -> None:
-        logging.debug(f'deleting model item: {item}')
-        if isinstance(item, CardTemplate):
-            for i in range(0, self._source.rowCount()):
-                sourceitem = self._source.itemFromIndex(self._source.index(i, 0))
-                if sourceitem is not None and sourceitem.data() == item.model:
-                    for j in range(0, sourceitem.rowCount()):
-                        child = sourceitem.child(j, 0)
-                        if child is not None and child.data() == item:
-                            sourceitem.removeRow(j)
+                    if not exists:
+                        i2 = QStandardItem()
+                        i2.setText(template.name)
+                        i2.setData(template)
+                        i2.setEditable(False)
+                        i1.appendRow(i2)
+                return None
+
+    def _delete_model_item(self, model: NoteType) -> None:
+        logging.debug(f'deleting model item: {model}')
+        sourceitem = self._find_model_item(model)
+        if sourceitem is not None:
+            for template in model.templates:
+                for i in range(0, sourceitem.rowCount()):
+                    child = sourceitem.child(i, 0)
+                    if child is not None and child.data() == template:
+                        sourceitem.removeRow(i)
         else:
-            super()._delete_model_item(item)
+            super()._delete_model_item(model)
 
     def _filter_item(self, item: NoteType | CardTemplate | EditableText) -> bool:
         if isinstance(item, NoteType):
@@ -66,3 +80,10 @@ class CardTemplateModel(AbstractProxyModel[NoteType | CardTemplate | EditableTex
             return self._filter(item) or self._filter(item.model.styling)
         else:
             return self._filter(item)
+
+    def _find_model_item(self, model: NoteType) -> QStandardItem | None:
+        for i in range(0, self._source.rowCount()):
+            item = self._source.itemFromIndex(self._source.index(i, 0))
+            if item is not None and item.data() == model:
+                return item
+        return None
