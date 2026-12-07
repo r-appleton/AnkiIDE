@@ -109,7 +109,7 @@ class LocalDataTransaction(Transaction):
                     for j in range(0, len(sets[i])):
                         values = []
                         for k in range(0, len(sets)):
-                            values.append(sets[k][j].json_value())
+                            values.append([sets[k][j].value, sets[k][j].mapping])
                         rows[j].extend(unique(values))
                     if rows not in data['values']:
                         data['values'].append(rows)

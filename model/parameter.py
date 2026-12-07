@@ -76,12 +76,6 @@ class Parameter(Editable[ParameterValue]):
         else:
             return Diffs(getattr(self._original_contents, propname), getattr(self._current_contents, propname))
 
-    def json_value(self) -> str | list[str]:
-        if self.value != self.mapping:
-            return [self.value, self.mapping]
-        else:
-            return self.value
-
     def find(self, parent: str) -> list[Self]:
         params = []
         if not self.deleted:
