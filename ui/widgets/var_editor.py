@@ -54,7 +54,7 @@ class VariableEditor(Editor, QTableWidget):
         if self._data is not None and isinstance(self._data, CardTemplate):
             self._editing = True
             for v in self._data.variables:
-                if not v.deleted:
+                if not v.deleted or self.mode == ViewMode.DIFFS:
                     row = self.rowCount()
                     self.setRowCount(row + 1)
                     self._create_item(row, 0, v.name)
