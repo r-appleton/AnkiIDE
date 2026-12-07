@@ -41,6 +41,13 @@ class NoteType:
         return None
 
     @property
+    def parameterised(self) -> bool:
+        for template in self.templates:
+            if template.parameterised:
+                return True
+        return False
+
+    @property
     def new(self) -> bool:
         # styling will be new for a new note type
         # nb. new styling is never added to an existing note type

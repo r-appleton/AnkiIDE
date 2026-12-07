@@ -50,26 +50,27 @@ class LocalDataTransaction(Transaction):
 
     def save(self, model: NoteType) -> list[CardTemplate]:
         saved = []
-        if model.dirty:
-            logging.debug(f'{model} saving parameterised data')
-            self._data[model.name] = {'styling': model.styling.contents(), 'templates': {}}
-            model.styling.saved()
-            templates = self._data[model.name]['templates']
-            for template in model.templates:
-                if not template.dirty:
-                    # not changed, use original data
-                    templates[template.name] = self._dataloader.data(model)['templates'][template.name]
-                else:
-                    saved.append(template)
-                    templates[template.name] = {}
-                    templates[template.name]['front'] = self.__save_card_template_side(template.front)
-                    templates[template.name]['back'] = self.__save_card_template_side(template.back)
-                    templates[template.name]['params'] = self._save_parameters(template)
-                    templates[template.name]['variables'] = self._save_variables(template)
-                    logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
-        else:
-            # not changed, use original data
-            self._data[model.name] = self._dataloader.data(model)
+        if model.parameterised:
+            if model.dirty:
+                logging.debug(f'{model} saving parameterised data')
+                self._data[model.name] = {'styling': model.styling.contents(), 'templates': {}}
+                model.styling.saved()
+                templates = self._data[model.name]['templates']
+                for template in model.templates:
+                    if not template.dirty:
+                        # not changed, use original data
+                        templates[template.name] = self._dataloader.data(model)['templates'][template.name]
+                    else:
+                        saved.append(template)
+                        templates[template.name] = {}
+                        templates[template.name]['front'] = self.__save_card_template_side(template.front)
+                        templates[template.name]['back'] = self.__save_card_template_side(template.back)
+                        templates[template.name]['params'] = self._save_parameters(template)
+                        templates[template.name]['variables'] = self._save_variables(template)
+                        logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
+            else:
+                # not changed, use original data
+                self._data[model.name] = self._dataloader.data(model)
         return saved
 
     @staticmethod
