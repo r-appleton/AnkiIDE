@@ -3,10 +3,12 @@ import logging
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QMessageBox
 
+from model.anki.side import CardTemplateSide
 from model.datamodel import Datamodel
 from model.anki.note import NoteType
 from model.settings import Settings
 from model.anki.template import CardTemplate
+from model.variable import Variable
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.states import Or
@@ -64,9 +66,9 @@ class RegenerateAction(AbstractAction):
                     if template is None:
                         template = CardTemplate(model, name, None, None)
 
-                    template.front.replace_all(self._substitute_parameters(item.front.contents(), params))
-                    template.back.replace_all(self._substitute_parameters(item.back.contents(), params))
-                    model.styling.replace_all(self._substitute_parameters(model.styling.contents(), params))
+                    # replace all parameters and variables
+                    template.front.replace_all(self._substitute_values(item.front, params, item.variables))
+                    template.back.replace_all(self._substitute_values(item.back, params, item.variables))
 
                     # insert or update common blocks
                     self._insert_or_update_common_blocks(template)
@@ -82,6 +84,12 @@ class RegenerateAction(AbstractAction):
         for include in Datamodel.instance.includes:
             for side in item.sides:
                 side.update(include)
+
+    def _substitute_values(self, side: CardTemplateSide, params: list[Parameter], variables: list[Variable]) -> str:
+        # first replace all parameters
+        s = self._substitute_parameters(side.contents(), params)
+        # ... then when all parameters replaced replace variables
+        return self._substitute_variables(s, variables)
 
     def _substitute_parameters(self, s: str, params: list[Parameter]) -> str:
         for param in params:
@@ -101,3 +109,13 @@ class RegenerateAction(AbstractAction):
             return self._substitute_parameters(s, params)
         else:
             return s
+
+    def _substitute_variables(self, s: str, variables: list[Variable]) -> str:
+        for v in variables:
+            variable = Settings.instance.variable_start_marker + v.name + Settings.instance.variable_end_marker
+            while variable in s:
+                start = s.find(variable)
+                end = start + len(variable)
+                s = s[:start] + v.value + s[end:]
+
+        return self._substitute_variables(s, variables) if Settings.instance.variable_start_marker in s else s

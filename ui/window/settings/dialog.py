@@ -39,6 +39,7 @@ class DialogSettings(QDialog):
         builder.new_row(offset=2)
         builder.add_lable('Parameter')
         builder.add_lable('Parameter mapping')
+        builder.add_lable('Variable')
         builder.add_lable(' ')
         builder.add_combobox('Logging level', 'logging', levels)
         builder.add_boolean('Can save changes?', 'apply')
@@ -47,11 +48,13 @@ class DialogSettings(QDialog):
         builder.add_lable('start')
         builder.add_text(None, 'parameter_start_marker')
         builder.add_text(None, 'mapping_start_marker')
+        builder.add_text(None, 'variable_start_marker')
         builder.new_column(offset=2)
         builder.new_row(offset=4)
         builder.add_lable('end')
         builder.add_text(None, 'parameter_end_marker')
         builder.add_text(None, 'mapping_end_marker')
+        builder.add_text(None, 'variable_end_marker')
         return builder.build()
 
     @staticmethod
@@ -65,12 +68,11 @@ class DialogSettings(QDialog):
         builder.add_boolean('Auto close brackets?', 'editor_autoclose')
         builder.add_boolean('Auto complete code?', 'editor_autocomplete')
         builder.add_boolean('Auto complete Anki fields?', 'anki_field_complete')
+        builder.add_boolean('Auto indent?', 'editor_autoindent')
+        builder.add_int('Indent size', 'editor_tab_indent')
         builder.new_column()
         builder.add_boolean('Auto update include changes?', 'auto_update_include_changes')
         builder.add_boolean('Auto delete common block use?', 'auto_delete_include_removal')
-        builder.new_row()
-        builder.add_boolean('Auto indent?', 'editor_autoindent')
-        builder.add_int('Indent size', 'editor_tab_indent')
         return builder.build()
 
     @staticmethod

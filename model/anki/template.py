@@ -6,6 +6,7 @@ from typing import Self, TYPE_CHECKING
 
 from model.parameter import Parameter
 from model.anki.side import CardTemplateSide
+from model.variable import Variable
 
 if TYPE_CHECKING:
     from model.anki.note import NoteType
@@ -20,6 +21,7 @@ class CardTemplate:
         self._back = CardTemplateSide(self, 'Back', back)
         self._parameterised = parameterised
         self._parameters = self.model.dataloader.parameters(self) if parameterised else []
+        self._variables = self.model.dataloader.variables(self) if parameterised else []
 
     def __str__(self) -> str:
         return self.name
@@ -55,6 +57,10 @@ class CardTemplate:
         for param in self._parameters:
             if param.dirty:
                 return True
+
+        for variable in self._variables:
+            if variable.dirty:
+                return True
         return False
 
     @property
@@ -73,6 +79,10 @@ class CardTemplate:
     def parameters(self) -> list[Parameter]:
         return self._parameters
 
+    @property
+    def variables(self) -> list[Variable]:
+        return self._variables
+
     def revert(self) -> bool:
         if self.dirty:
             self.front.revert()
@@ -80,5 +90,8 @@ class CardTemplate:
             logging.debug(f'{self} - reverting parameter changes')
             for param in self._parameters:
                 param.revert()
+            logging.debug(f'{self} - reverting variable changes')
+            for variable in self._variables:
+                variable.revert()
             return True
         return False

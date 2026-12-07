@@ -76,6 +76,8 @@ class Settings:
         self._parameter_end_marker = SettingsStringProperty('parameter end marker', '}')
         self._mapping_start_marker = SettingsStringProperty('mapping start marker', '$${')
         self._mapping_end_marker = SettingsStringProperty('mapping end marker', '}')
+        self._variable_start_marker = SettingsStringProperty('variable start marker', '%{')
+        self._variable_end_marker = SettingsStringProperty('variable end marker', '}')
         self._editor_line_numbers = SettingsBooleanProperty('editor line numbers', True)
         self._editor_line_highlights = SettingsBooleanProperty('editor line highlights', True)
         self._editor_code_collapsing = SettingsBooleanProperty('editor code collapsing', True)
@@ -131,6 +133,8 @@ class Settings:
         self._parameter_end_marker.read(self._data)
         self._mapping_start_marker.read(self._data)
         self._mapping_end_marker.read(self._data)
+        self._variable_start_marker.read(self._data)
+        self._variable_end_marker.read(self._data)
         self._editor_line_numbers.read(self._data)
         self._editor_line_highlights.read(self._data)
         self._editor_code_collapsing.read(self._data)
@@ -241,6 +245,22 @@ class Settings:
     @mapping_end_marker.setter
     def mapping_end_marker(self, value: str) -> None:
         self._mapping_end_marker.value = value
+
+    @property
+    def variable_start_marker(self) -> str:
+        return self._variable_start_marker.value
+
+    @variable_start_marker.setter
+    def variable_start_marker(self, value: str) -> None:
+        self._variable_start_marker.value = value
+
+    @property
+    def variable_end_marker(self) -> str:
+        return self._variable_end_marker.value
+
+    @variable_end_marker.setter
+    def variable_end_marker(self, value: str) -> None:
+        self._variable_end_marker.value = value
 
     @property
     def editor_line_numbers(self) -> bool:
@@ -538,6 +558,8 @@ class Settings:
         self._parameter_end_marker.write(self._data)
         self._mapping_start_marker.write(self._data)
         self._mapping_end_marker.write(self._data)
+        self._variable_start_marker.write(self._data)
+        self._variable_end_marker.write(self._data)
         self._editor_line_numbers.write(self._data)
         self._editor_line_highlights.write(self._data)
         self._editor_code_collapsing.read(self._data)
@@ -574,6 +596,7 @@ class Settings:
         self._autocomplete_alt_foreground.write(self._data)
 
         with open(self._filename, 'w', encoding='utf-8') as f:
+            # noinspection PyTypeChecker
             json.dump(self._data, f, indent=4)
 
         if logging.getLogger().level != self._logging:

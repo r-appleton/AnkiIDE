@@ -6,6 +6,7 @@ from model.anki.template import CardTemplate
 from ui.abstract_tab import AbstractTab
 from ui.model.mode import ViewMode
 from ui.widgets.multi_editor_tab.editor import Editor
+from ui.widgets.multi_editor_tab.tab import TABNAME_FRONT, TABNAME_BACK, TABNAME_STYLING
 from ui.widgets.treeview.treeview import TreeView
 from ui.model.card_templates import CardTemplateModel
 
@@ -16,9 +17,9 @@ class AbstractCardTab(AbstractTab):
         self._templates = TreeView()
         self._templates.setModel(CardTemplateModel(collection, mode.editable_filter))
 
-        self._editors.add_editor('Front', mode)
-        self._editors.add_editor('Back', mode)
-        self._editors.add_editor('Styling', mode)
+        self._editors.add_editor(TABNAME_FRONT, mode)
+        self._editors.add_editor(TABNAME_BACK, mode)
+        self._editors.add_editor(TABNAME_STYLING, mode)
 
         # noinspection PyUnresolvedReferences
         collection.collector.edited.connect(self._item_edited)

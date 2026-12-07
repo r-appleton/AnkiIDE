@@ -14,37 +14,26 @@ from ui.model.mode import ViewMode
 from ui.functions import frame_widget
 from ui.widgets.listview_files import FilesListView
 from ui.widgets.multi_editor_tab.actions import RevertAction
+from ui.widgets.multi_editor_tab.tab import TABNAME_PARAMS, TABNAME_FILES, TABNAME_VARS
 from ui.widgets.treeview.treeview import TreeView
+from ui.widgets.var_editor import VariableEditor
 from ui.window.diffs.actions import DeleteNewFileAction, RestoreDeletedFileAction
 from ui.window.diffs.model import DeletedFileModel
 from ui.widgets.parameditor.editor import ParameterEditor
-
-TABNAME_PARAMS = 'Parameters'
-TABNAME_FILES = 'Common blocks and files'
 
 
 class TabDiffs(AbstractCardTab):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(Datamodel.instance.collection, ViewMode.DIFFS, parent)
         model = CardTemplateModel(Datamodel.instance.parameterised, ViewMode.DIFFS.editable_filter)
+
+        # lhs
         self._parameterised = TreeView()
         self._parameterised.setModel(model)
-        self._table = ParameterEditor(ViewMode.DIFFS, self)
-        self._editors.addTab(self._table, TABNAME_PARAMS)
         self._files = FilesListView()
         self._files.setModel(FileModel(lambda x: x.dirty and not x.deleted))
         self._deleted = FilesListView()
         self._deleted.setModel(DeletedFileModel())
-        self._editors.add_editor(TABNAME_FILES, ViewMode.DIFFS)
-
-        toolbar1 = AbstractToolBar()
-
-        toolbar2 = AbstractToolBar(editors=self._editors)
-        toolbar2.add_editor_actions(self)
-        toolbar2.add_tree_actions(self._table, self)
-        toolbar2.add_spacer()
-        toolbar2.add_mode_toggle_switch(self)
-        toolbar2.addAction(RevertAction(self._editors, self))
 
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -59,6 +48,22 @@ class TabDiffs(AbstractCardTab):
         layout.addWidget(frame_widget(self._deleted))
         lhs = QWidget()
         lhs.setLayout(layout)
+
+        # editors
+        self._params = ParameterEditor(ViewMode.DIFFS, self)
+        self._editors.addTab(self._params, TABNAME_PARAMS)
+        self._vars = VariableEditor(self.mode, self)
+        self._editors.addTab(self._vars, TABNAME_VARS)
+        self._editors.add_editor(TABNAME_FILES, ViewMode.DIFFS)
+
+        toolbar1 = AbstractToolBar()
+
+        toolbar2 = AbstractToolBar(editors=self._editors)
+        toolbar2.add_editor_actions(self)
+        toolbar2.add_tree_actions(self._params, self)
+        toolbar2.add_spacer()
+        toolbar2.add_mode_toggle_switch(self)
+        toolbar2.addAction(RevertAction(self._editors, self))
 
         layout = QGridLayout()
         layout.addWidget(toolbar1, 0, 0)
@@ -110,7 +115,7 @@ class TabDiffs(AbstractCardTab):
 
         item = self._parameterised.selected
         if item is not None and isinstance(item, CardTemplate):
-            self._editors.set_tabs_data([item.front, item.back, item.model.styling, item])
+            self._editors.set_tabs_data([item.front, item.back, item.model.styling, item, item])
             self._editors.set_tabs_visible(lambda s, e: s != TABNAME_FILES and self._is_editor_visible(mode, e))
 
         item = self._get_selected_file()

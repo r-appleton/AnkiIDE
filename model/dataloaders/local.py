@@ -14,6 +14,7 @@ from model.settings import Settings
 from model.anki.side import CardTemplateSide
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
+from model.variable import Variable
 from ui.functions import unique
 from model.parameter import Parameter
 
@@ -38,6 +39,7 @@ class LocalDataTransaction(Transaction):
         path = Path(Settings.instance.parameterised_config)
         with open(path, 'w', encoding='utf-8') as f:
             try:
+                # noinspection PyTypeChecker
                 json.dump(self._data, f, indent=4, ensure_ascii=False)
             except JSONDecodeError as x:
                 msg = f'Cannot load parameterised template config from {path}\n{x}'
@@ -60,11 +62,10 @@ class LocalDataTransaction(Transaction):
                 else:
                     saved.append(template)
                     templates[template.name] = {}
-                    templates[template.name]['front'] = self._remove_block_contents(template.front)
-                    templates[template.name]['back'] = self._remove_block_contents(template.back)
-                    templates[template.name]['params'] = self._save_parameters(template.parameters)
-                    template.front.saved()
-                    template.back.saved()
+                    templates[template.name]['front'] = self.__save_card_template_side(template.front)
+                    templates[template.name]['back'] = self.__save_card_template_side(template.back)
+                    templates[template.name]['params'] = self._save_parameters(template)
+                    templates[template.name]['variables'] = self._save_variables(template)
                     logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
         else:
             # not changed, use original data
@@ -72,7 +73,7 @@ class LocalDataTransaction(Transaction):
         return saved
 
     @staticmethod
-    def _remove_block_contents(side: CardTemplateSide) -> str:
+    def __save_card_template_side(side: CardTemplateSide) -> str:
         # remove common block contents before saving (just leave markers)
         from model.datamodel import Datamodel
         for include in Datamodel.instance.includes:
@@ -87,12 +88,14 @@ class LocalDataTransaction(Transaction):
                 previous.append(start)
                 start, end, whitespace = include.adjust_to_block_contents(text, start, end)
                 side.replace_all(text[:start] + whitespace + text[end:])
-        return side.contents()
+        contents = side.contents()
+        side.saved()
+        return contents
 
     @staticmethod
-    def _save_parameters(parameters: list[Parameter]) -> dict[str: list[str | list[list[[str | list[str]]]]]]:
+    def _save_parameters(template: CardTemplate) -> dict[str: list[str | list[list[[str | list[str]]]]]]:
         data = {'names': [], 'values': []}
-        for param in parameters:
+        for param in template.parameters:
             sets = param.expand()
             for i in range(0, len(sets)):
                 rows = []
@@ -107,6 +110,17 @@ class LocalDataTransaction(Transaction):
                     rows[j].extend(unique(values))
                 if rows not in data['values']:
                     data['values'].append(rows)
+        return data
+
+    @staticmethod
+    def _save_variables(template: CardTemplate) -> dict[str, str]:
+        data = {}
+        for v in template.variables[:]:
+            if v.deleted:
+                template.variables.remove(v)
+            else:
+                data[v.name] = v.value
+                v.saved()
         return data
 
 
@@ -186,6 +200,15 @@ class LocalDataLoader(DataLoader):
                                 Parameter(parent, name, v[0], v[1] if isinstance(v, list) else v)
 
         return parameters
+
+    def variables(self, template: CardTemplate) -> list[Variable]:
+        logging.debug(f'{template} loading variables from parameterised data')
+        items = []
+        # if new parameterised template no variables exists in the config file
+        if template.model.name in self._data and template.name in self._data[template.model.name]['templates']:
+            for k, v in self._data[template.model.name]['templates'][template.name]['variables'].items():
+                items.append(Variable(k, v))
+        return items
 
     def transaction(self) -> Transaction:
         return LocalDataTransaction(self)

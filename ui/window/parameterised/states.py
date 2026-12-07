@@ -1,10 +1,14 @@
 from typing_extensions import TypeVar
 
+import shiboken6
+from PySide6.QtWidgets import QTableWidget
+
 from model.anki.note import NoteType
 from model.anki.template import CardTemplate
 from ui.abstract_action import AbstractStateManager
 from ui.widgets.parameditor.editor import ParameterEditor
 from ui.widgets.treeview.treeview import TreeView
+from ui.widgets.var_editor import VariableEditor
 
 T = TypeVar('T')
 
@@ -57,3 +61,29 @@ class ParameterIsSelected(AbstractStateManager):
 
     def _get_state(self) -> bool:
         return self._editor.selected is not None
+
+
+class VariableIsSelected(AbstractStateManager):
+    def __init__(self, editor: VariableEditor):
+        super().__init__()
+        self._editor = editor
+        self._editor.data_item_changed.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._editor.itemSelectionChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self.state = self._get_state()
+
+    def _get_state(self) -> bool:
+        return shiboken6.isValid(self) and len(self._editor.selectedItems()) > 0
+
+
+class TableHasData(AbstractStateManager):
+    def __init__(self, table: QTableWidget):
+        super().__init__()
+        self._table = table
+        self._table.model().modelReset.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._table.model().rowsInserted.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._table.model().rowsRemoved.connect(lambda: setattr(self, 'state', self._get_state()))
+        self.state = self._get_state()
+
+    def _get_state(self) -> bool:
+        return shiboken6.isValid(self) and shiboken6.isValid(self._table) and self._table.model().rowCount() > 0
+

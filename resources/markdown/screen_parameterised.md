@@ -18,9 +18,14 @@ As well as the common [screen](screens.html) functions the following actions are
 > |                 *content view*                  | *tree actions*                                                                                                                                                                |
 > |       ![add parameter](assets/param.png)        | Add a new parameter.                                                                                                                                                          | 
 > |     ![delete parameter](assets/delete.png)      | Delete a parameter, including all of its child parameters.                                                                                                                    | 
+> |                 *content view*                  | *table actions*                                                                                                                                                               |
+> |        ![add variable](assets/param.png)        | Add a new variable.                                                                                                                                                           | 
+> |      ![delete variable](assets/delete.png)      | Delete a variable.                                                                                                                                                            | 
 > |                 *content view*                  |                                                                                                                                                                               |
 > |   ![statistics button](assets/statistics.png)   | Display the number of note types, card templates and usage of common blocks within card templates.                                                                            |
 
+
+## Parameters
 
 Parameters are displayed in a tree:
 
@@ -32,4 +37,17 @@ parameter's mapping value (if defined), and the righthand column shows the param
 When adding a new parameter the name can only be defined if it is the first parameter at that level. This is because all
 parameters at the same level of the tree must have the same name.
 
-Paramater values can be changed by double clicking on a value in the parameter tree.
+Parameter values can be changed by double clicking on a value in the parameter tree.
+
+Note that when a parameter value is changed all values shown in the tree derived from the same parameter are also
+updated with the new value.
+
+## Variables
+
+Variables are displayed in a table, showing their name and value:
+
+![example variable table](assets/variables.png)
+
+Variable values can be changed by double clicking, or typing, in a table cell.
+
+Variables can be sorting by clicking on the column headers.

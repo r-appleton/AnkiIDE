@@ -13,6 +13,7 @@ from model.parameter import Parameter
 from model.settings import Settings
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
+from model.variable import Variable
 
 if TYPE_CHECKING:
     from model.anki.note import NoteType
@@ -106,6 +107,9 @@ class AnkiDataLoader(DataLoader):
         return [CardTemplate(model, name, sides['Front'], sides['Back']) for name, sides in data.items()]
 
     def parameters(self, template: CardTemplate) -> list[Parameter]:
+        return []
+
+    def variables(self, template: CardTemplate) -> list[Variable]:
         return []
 
     def transaction(self) -> Transaction:

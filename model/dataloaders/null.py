@@ -4,6 +4,7 @@ from model.parameter import Parameter
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
 from model.text import EditableText
+from model.variable import Variable
 
 
 class NullDataLoader(DataLoader):
@@ -23,6 +24,9 @@ class NullDataLoader(DataLoader):
         return []
 
     def parameters(self, template: CardTemplate) -> list[Parameter]:
+        return []
+
+    def variables(self, template: CardTemplate) -> list[Variable]:
         return []
 
     def transaction(self) -> Transaction:

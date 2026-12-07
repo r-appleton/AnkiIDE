@@ -8,6 +8,13 @@ from ui.widgets.texteditor.editor import TextEditor
 from ui.model.mode import ViewMode
 from ui.widgets.multi_editor_tab.highlight_manager import HighlightManager
 
+TABNAME_FRONT = 'Front'
+TABNAME_BACK = 'Back'
+TABNAME_STYLING = 'Styling'
+TABNAME_FILES = 'Common blocks and files'
+TABNAME_PARAMS = 'Parameters'
+TABNAME_VARS = 'Variables'
+
 
 class MultiEditorTab(QTabWidget):
     def __init__(self, parent: QWidget | None = None):

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Self
 from model.parameter import Parameter
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
+from model.variable import Variable
 
 if TYPE_CHECKING:
     from model.anki.note import NoteType
@@ -48,6 +49,10 @@ class DataLoader:
 
     @abstractmethod
     def parameters(self, template: CardTemplate) -> list[Parameter]:
+        pass
+
+    @abstractmethod
+    def variables(self, template: CardTemplate) -> list[Variable]:
         pass
 
     @abstractmethod

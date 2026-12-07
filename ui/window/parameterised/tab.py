@@ -10,18 +10,18 @@ from ui.abstract_toolbar import AbstractToolBar
 from ui.widgets.multi_editor_tab.actions import RevertAction
 from ui.widgets.multi_editor_tab.editor import Editor
 from ui.widgets.multi_editor_tab.highlight_role import HighlightRole
+from ui.widgets.multi_editor_tab.tab import TABNAME_PARAMS, TABNAME_VARS
 from ui.widgets.texteditor.editor import TextEditor
 from ui.model.mode import ViewMode
 from ui.functions import frame_widget
 from ui.widgets.multi_editor_tab.highlights import Highlight
+from ui.widgets.var_editor import VariableEditor
 from ui.window.parameterised.actions import InsertBlockMarkersAction, NewParameterAction, DeleteParameterAction, \
-    NewTemplateAction, DeleteTemplateAction
+    NewTemplateAction, DeleteTemplateAction, NewVariableAction, DeleteVariableAction
 from ui.window.parameterised.regenerate import RegenerateAction
 from ui.window.parameterised.block_delete import DeleteBlockContentsAction
 from ui.widgets.parameditor.editor import ParameterEditor
 from ui.window.templates.actions import BlockHighlightAction, CardTemplateStatisticsAction
-
-TABNAME_PARAMS = 'Parameters'
 
 
 class TabParameterised(AbstractCardTab):
@@ -32,8 +32,11 @@ class TabParameterised(AbstractCardTab):
         # sort parameterised templates by name
         self._templates.model().sort(0)
 
-        self._table = ParameterEditor(self.mode, self)
-        self._editors.addTab(self._table, TABNAME_PARAMS)
+        self._params = ParameterEditor(self.mode, self)
+        self._editors.addTab(self._params, TABNAME_PARAMS)
+
+        self._vars = VariableEditor(self.mode, self)
+        self._editors.addTab(self._vars, TABNAME_VARS)
 
         toolbar1 = AbstractToolBar()
         toolbar1.addAction(NewTemplateAction(Datamodel.instance.parameterised, self._templates, self))
@@ -49,11 +52,15 @@ class TabParameterised(AbstractCardTab):
         toolbar2.addAction(DeleteBlockContentsAction(self._editors, self))
         toolbar2.addAction(BlockHighlightAction(self._editors, self))
         toolbar2.add_separator(['Front', 'Back'])
-        toolbar2.add_tree_actions(self._table, self)
-        toolbar2.addAction(NewParameterAction(self._table, self._templates, self._editors))
-        toolbar2.addAction(DeleteParameterAction(self._table, self._templates, self._editors))
+        toolbar2.add_tree_actions(self._params, self)
+        toolbar2.addAction(NewParameterAction(self._params, self._editors))
+        toolbar2.addAction(DeleteParameterAction(self._params, self._templates, self._editors))
         # nb. inplace editing used for editing parameter values
         toolbar2.add_separator([TABNAME_PARAMS])
+        toolbar2.addAction(NewVariableAction(self._vars, self._editors))
+        toolbar2.addAction(DeleteVariableAction(self._vars, self._editors))
+        # nb. inplace editing used for editing variable values
+        toolbar2.add_separator([TABNAME_VARS])
         toolbar2.add_spacer()
         toolbar2.add_mode_toggle_switch(self)
         toolbar2.addAction(CardTemplateStatisticsAction(Datamodel.instance.parameterised, self))
@@ -71,8 +78,11 @@ class TabParameterised(AbstractCardTab):
     def _set_editor_state(self, mode: ViewMode = None) -> None:
         super()._set_editor_state(mode)
         item = self._templates.selected
-        self._table.data = item
-        self._editors.setTabVisible(TABNAME_PARAMS, item is not None and isinstance(item, CardTemplate))
+        self._params.data = item
+        self._vars.data = item
+        visible = item is not None and isinstance(item, CardTemplate)
+        self._editors.setTabVisible(TABNAME_PARAMS, visible)
+        self._editors.setTabVisible(TABNAME_VARS, visible)
 
     def _is_editor_visible(self, mode: ViewMode, editor: Editor) -> bool:
         if isinstance(editor, TextEditor):

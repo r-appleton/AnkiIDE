@@ -1,3 +1,4 @@
+from model.anki.template import CardTemplate
 from model.datamodel import Datamodel
 from ui.abstract_action import AbstractStateManager
 from ui.model.mode import ViewMode
@@ -99,3 +100,10 @@ class EditorTabIsSelected(AbstractStateManager):
         tabname = self._editors.tabText(self._editors.currentIndex())
         return tabname in self._tabnames
 
+
+class EditorDataIsTemplate(HasData):
+    def __init__(self, editors: MultiEditorTab):
+        super().__init__(editors)
+
+    def _get_state(self) -> bool:
+        return super()._get_state() and isinstance(self._editor.data, CardTemplate)
