@@ -83,29 +83,35 @@ class Collector[T]:
         elif isinstance(item, CardTemplate):
             model = Collector._get_new_or_existing_model(data, item.model)
             if item.name not in [t.name for t in model.templates]:
-                template = CardTemplate(model, item.name, None, None, item.parameterised)
-                model.templates.append(template)
+                t = CardTemplate(model, item.name, None, None, item.parameterised)
+                if item.new:
+                    # for new items the side information must be passed on
+                    t.front.replace_all(item.front.contents())
+                    t.back.replace_all(item.back.contents())
+                model.add(t)
         elif isinstance(item, CardTemplateSide):
             model = Collector._get_new_or_existing_model(data, item.template.model)
+            # if exists, update existing template
             for template in model.templates[:]:
                 if template.name == item.template.name:
-                    # update existing template
-                    t = Collector._template_for_side(model, template, item)
-                    model.templates.remove(template)
-                    model.templates.append(t)
+                    if item.name == 'Front':
+                        back = template.back.contents()
+                        t = CardTemplate(model, item.template.name, item.contents(), back, item.template.parameterised)
+                    else:
+                        front = template.front.contents()
+                        t = CardTemplate(model, item.template.name, front, item.contents(), item.template.parameterised)
+                    model.delete(template)
+                    model.add(t)
                     return
-            # new template
-            model.templates.append(Collector._template_for_side(model, None, item))
 
-    @staticmethod
-    def _template_for_side(model: NoteType, existing: CardTemplate | None, item: CardTemplateSide) -> CardTemplate:
-        parameterised = item.template.parameterised
-        if item.name == 'Front':
-            back = None if existing is None else existing.back.contents()
-            return CardTemplate(model, item.template.name, item.template.front.contents(), back, parameterised)
-        else:
-            front = None if existing is None else existing.front.contents()
-            return CardTemplate(model, item.template.name, front, item.template.back.contents(), parameterised)
+            # else create new template, ensuring that the sides are marked as 'new'
+            if item.name == 'Front':
+                t = CardTemplate(model, item.template.name, None, None, item.template.parameterised)
+                t.front.replace_all(item.contents())
+            else:
+                t = CardTemplate(model, item.template.name, None, None, item.template.parameterised)
+                t.back.replace_all(item.contents())
+            model.add(t)
 
     @staticmethod
     def _get_new_or_existing_model(data: list[NoteType], value: NoteType) -> NoteType:

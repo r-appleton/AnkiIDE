@@ -91,11 +91,14 @@ class NoteType:
             for template in self.templates[:]:
                 # remove any new templates generated from parameters
                 if template.new:
-                    self.templates.remove(template)
+                    self.delete(template)
                 else:
                     template.revert()
             return True
         return False
+
+    def add(self, template: CardTemplate) -> None:
+        self.templates.append(template)
 
     def delete(self, template: CardTemplate) -> None:
         self.templates.remove(template)

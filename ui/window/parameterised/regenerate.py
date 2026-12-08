@@ -65,31 +65,26 @@ class RegenerateAction(AbstractAction):
                     template = model[name]
                     if template is None:
                         template = CardTemplate(model, name, None, None)
+                        # add new generated template to anki note type
+                        model.add(template)
 
-                    # replace all parameters and variables
-                    template.front.replace_all(self._substitute_values(item.front, params, item.variables))
-                    template.back.replace_all(self._substitute_values(item.back, params, item.variables))
+                    self._regenerate_side(template.front, item.front, params)
+                    self._regenerate_side(template.back, item.back, params)
 
-                    # insert or update common blocks
-                    self._insert_or_update_common_blocks(template)
-
-                    # add generated template to anki note type
                     if template.new:
-                        model.templates.append(template)
                         collector.was_added(template)
 
-    @staticmethod
-    def _insert_or_update_common_blocks(item: CardTemplate) -> None:
-        # ... note that this includes any unsaved updates to common blocks
-        for include in Datamodel.instance.includes:
-            for side in item.sides:
-                side.update(include)
-
-    def _substitute_values(self, side: CardTemplateSide, params: list[Parameter], variables: list[Variable]) -> str:
+    def _regenerate_side(self, target: CardTemplateSide, source: CardTemplateSide, params: list[Parameter]) -> None:
         # first replace all parameters
-        s = self._substitute_parameters(side.contents(), params)
+        s = self._substitute_parameters(source.contents(), params)
         # ... then when all parameters replaced replace variables
-        return self._substitute_variables(s, variables)
+        s = self._substitute_variables(s, source.template.variables)
+
+        target.replace_all(s)
+
+        # insert or update common blocks ... note that this includes any unsaved updates to common blocks
+        for include in Datamodel.instance.includes:
+            target.update(include)
 
     def _substitute_parameters(self, s: str, params: list[Parameter]) -> str:
         for param in params:

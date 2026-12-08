@@ -111,8 +111,7 @@ class TabDiffs(AbstractCardTab):
         if item is not None and isinstance(item, CardTemplate):
             self._editors.set_tabs_data([item.front, item.back, item.model.styling])
             tabs = [TABNAME_PARAMS, TABNAME_VARS, TABNAME_FILES]
-            callback = lambda s, e: s not in tabs and self._is_editor_visible(mode, e)
-            self._editors.set_tabs_visible(callback)
+            self._editors.set_tabs_visible(lambda s, e: s not in tabs and self._is_editor_visible(mode, e))
 
         item = self._parameterised.selected
         if item is not None and isinstance(item, CardTemplate):

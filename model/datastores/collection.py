@@ -132,7 +132,7 @@ class Collection(Datastore[NoteType]):
                         logging.debug(f'revert: processing {template.model} / {template}')
                         # remove any new templates generated from parameters
                         if template.new:
-                            model.templates.remove(template)
+                            model.delete(template)
                             collector.was_deleted(template)
                         elif template.dirty:
                             for side in template.sides:

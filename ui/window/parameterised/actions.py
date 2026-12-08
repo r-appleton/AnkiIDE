@@ -38,9 +38,8 @@ class NewTemplateAction(AbstractAction):
             else:
                 with Datamodel.instance.parameterised.collector as collector:
                     # only add to data store: file is created when all data is saved
-                    print(f'{self._treeview.selected}, parameterised? {self._treeview.selected.parameterised}')
                     template = CardTemplate(self._treeview.selected, name, None, None, True)
-                    self._treeview.selected.templates.append(template)
+                    self._treeview.selected.add(template)
                     collector.was_added(template)
 
 
