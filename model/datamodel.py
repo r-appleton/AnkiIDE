@@ -67,15 +67,9 @@ class Datamodel:
         if data is None:
             return self.null
         elif isinstance(data, NoteType):
-            for template in data.templates:
-                if template.parameterised:
-                    return self.parameterised
-            return self.collection
+            return self.parameterised if data.parameterised else self.collection
         elif isinstance(data, Styling):
-            for template in data.model.templates:
-                if template.parameterised:
-                    return self.parameterised
-            return self.collection
+            return self.parameterised if data.model.parameterised else self.collection
         elif isinstance(data, CardTemplate):
             return self.parameterised if data.parameterised else self.collection
         elif isinstance(data, CardTemplateSide):

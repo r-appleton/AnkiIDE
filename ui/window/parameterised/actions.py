@@ -2,13 +2,13 @@ import logging
 from typing import cast
 
 from PySide6.QtCore import QObject, Qt
-from PySide6.QtWidgets import QMessageBox, QInputDialog
+from PySide6.QtWidgets import QMessageBox
 
 from model.datamodel import Datamodel
 from model.anki.template import CardTemplate
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
-from ui.states import And
+from ui.states import And, Or, Not
 from ui.widgets.parameditor.editor import ParameterEditor
 from ui.widgets.texteditor.editor import TextEditor
 from ui.functions import select_object
@@ -18,29 +18,20 @@ from ui.widgets.treeview.states import TreeViewHasData
 from ui.widgets.treeview.treeview import TreeView
 from ui.widgets.var_editor import VariableEditor
 from ui.window.parameterised.dialog_param import DialogParameter
+from ui.window.parameterised.dialog_template import DialogTemplate
 from ui.window.parameterised.dialog_var import DialogVariable
 from ui.window.parameterised.states import ParameterIsSelected, TemplateIsSelected, ModelIsSelected, \
-    VariableIsSelected, TableHasData
+    VariableIsSelected, TableHasData, ItemIsSelected
 
 
 class NewTemplateAction(AbstractAction):
     def __init__(self, treeview: TreeView, parent: QObject | None = None):
         super().__init__(Icon.BLOCK_NEW, 'New template', 'Add new parameterised template', parent)
-        self.state_manager(ModelIsSelected(treeview))
+        self.state_manager(Or([ModelIsSelected(treeview), Not(ItemIsSelected(treeview))]))
         self._treeview = treeview
 
     def _execute(self) -> None:
-        name, ok = QInputDialog.getText(self.parent().parent(), 'New Template', 'Name:')
-        if ok:
-            # name must be unique
-            if name in [t.name for t in self._treeview.selected.templates]:
-                QMessageBox.information(self.parent(), 'New Template', f'{name} already exists')
-            else:
-                with Datamodel.instance.parameterised.collector as collector:
-                    # only add to data store: file is created when all data is saved
-                    template = CardTemplate(self._treeview.selected, name, None, None, True)
-                    self._treeview.selected.add(template)
-                    collector.was_added(template)
+        DialogTemplate(self._treeview, self.parent()).exec()
 
 
 class DeleteTemplateAction(AbstractAction):
@@ -87,19 +78,19 @@ class NewParameterAction(AbstractAction):
 
 
 class DeleteParameterAction(AbstractAction):
-    def __init__(self, table: ParameterEditor, treeview: TreeView, editors: MultiEditorTab,
+    def __init__(self, editor: ParameterEditor, treeview: TreeView, editors: MultiEditorTab,
                  parent: QObject | None = None):
         super().__init__(Icon.BLOCK_DELETE, 'Delete parameter', 'Delete parameter', parent)
         selected = EditorTabIsSelected(editors, [TABNAME_PARAMS])
-        self.state_manager(And([selected, TreeViewHasData(table), ParameterIsSelected(table), ContentMode(editors)]))
+        self.state_manager(And([selected, TreeViewHasData(editor), ParameterIsSelected(editor), ContentMode(editors)]))
         self.visibility_manager(selected)
-        self._table = table
+        self._editor = editor
         self._treeview = treeview
 
     def _execute(self) -> None:
         template = self._treeview.selected
         if isinstance(template, CardTemplate):
-            item = self._table.selected
+            item = self._editor.selected
             param = item.data()[0]
             reply = QMessageBox.question(None,
                                          'Delete Parameter',

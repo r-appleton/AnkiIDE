@@ -85,7 +85,7 @@ class Collector[T]:
             if item.name not in [t.name for t in model.templates]:
                 t = CardTemplate(model, item.name, None, None, item.parameterised)
                 if item.new:
-                    # for new items the side information must be passed on
+                    # for new templates the new side information must be passed on
                     t.front.replace_all(item.front.contents())
                     t.back.replace_all(item.back.contents())
                 model.add(t)

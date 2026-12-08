@@ -50,7 +50,7 @@ class LocalDataTransaction(Transaction):
 
     def save(self, model: NoteType) -> list[CardTemplate]:
         saved = []
-        if model.parameterised:
+        if model.parameterised and len(model.templates):
             if model.dirty:
                 logging.debug(f'{model} saving parameterised data')
                 self._data[model.name] = {'styling': model.styling.contents(), 'templates': {}}
@@ -130,6 +130,13 @@ class LocalDataTransaction(Transaction):
 
 
 class LocalDataLoader(DataLoader):
+    instance = None
+
+    def __new__(cls):
+        if cls.instance is None:
+            LocalDataLoader.instance = super().__new__(cls)
+        return cls.instance
+
     def __init__(self):
         self._data = {}
         self.load()
