@@ -1,10 +1,8 @@
-from typing import cast
 
 from PySide6.QtWidgets import QDialog, QGridLayout, QDialogButtonBox, QLabel, QLineEdit, QWidget
 
-from ui.model.mode import ViewMode
+from model.datamodel import Datamodel
 from model.parameter import Parameter
-from ui.widgets.parameditor.model import ParameterModel
 from ui.widgets.parameditor.editor import ParameterEditor
 
 
@@ -47,13 +45,12 @@ class DialogParameter(QDialog):
 
     def accept(self) -> None:
         super().accept()
-        model = cast(ParameterModel, self._editor.model())
 
-        if self._editor.selected is None:
-            param = Parameter(None, self._name.text(), self._value.text(), self._mapping.text())
-            self._editor.data.parameters.append(param)
-            model.add_parameters([param], None, ViewMode.CONTENT)
-        else:
-            parent = self._editor.selected.data()[0]
-            param = Parameter(parent, self._name.text(), self._value.text(), self._mapping.text())
-            model.add_parameters([param], self._editor.selected, ViewMode.CONTENT)
+        with Datamodel.instance.parameterised.collector as collector:
+            if self._editor.selected is None:
+                param = Parameter(None, self._name.text(), self._value.text(), self._mapping.text(), True)
+                self._editor.data.parameters.append(param)
+            else:
+                parent = self._editor.selected.data()[0]
+                Parameter(parent, self._name.text(), self._value.text(), self._mapping.text(), True)
+            collector.was_edited(self._editor.data)

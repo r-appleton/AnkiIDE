@@ -88,11 +88,17 @@ class CardTemplate:
             self.front.revert()
             self.back.revert()
             logging.debug(f'{self} - reverting parameter changes')
-            for param in self._parameters:
-                param.revert()
+            for param in self._parameters[:]:
+                if param.new:
+                    self._parameters.remove(param)
+                else:
+                    param.revert()
             logging.debug(f'{self} - reverting variable changes')
-            for variable in self._variables:
-                variable.revert()
+            for variable in self._variables[:]:
+                if variable.new:
+                    self._variables.remove(variable)
+                else:
+                    variable.revert()
             return True
         return False
 
