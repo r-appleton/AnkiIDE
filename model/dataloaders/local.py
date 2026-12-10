@@ -42,7 +42,7 @@ class LocalDataTransaction(Transaction):
                 # noinspection PyTypeChecker
                 json.dump(self._data, f, indent=4, ensure_ascii=False)
             except JSONDecodeError as x:
-                msg = f'Cannot load parameterised template config from {path}\n{x}'
+                msg = f'Cannot save parameterised template config to {path}\n{x}'
                 logging.error(msg)
                 sys.exit(1)
         self._dataloader.load()
@@ -54,7 +54,6 @@ class LocalDataTransaction(Transaction):
             if model.dirty:
                 logging.debug(f'{model} saving parameterised data')
                 self._data[model.name] = {'styling': model.styling.contents(), 'templates': {}}
-                model.styling.saved()
                 templates = self._data[model.name]['templates']
                 for template in model.templates:
                     if not template.dirty:
@@ -68,6 +67,7 @@ class LocalDataTransaction(Transaction):
                         templates[template.name]['params'] = self._save_parameters(template)
                         templates[template.name]['variables'] = self._save_variables(template)
                         logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
+                model.saved()
             else:
                 # not changed, use original data
                 self._data[model.name] = self._dataloader.data(model)

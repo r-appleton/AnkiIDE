@@ -88,7 +88,7 @@ class NoteType:
         if self.dirty:
             self._fields = None
             self._styling.revert()
-            for template in self.templates[:]:
+            for template in self._templates[:]:
                 # remove any new templates generated from parameters
                 if template.new:
                     self.delete(template)
@@ -97,8 +97,13 @@ class NoteType:
             return True
         return False
 
+    def saved(self) -> None:
+        self.styling.saved()
+        for template in self._templates:
+            template.saved()
+
     def add(self, template: CardTemplate) -> None:
-        self.templates.append(template)
+        self._templates.append(template)
 
     def delete(self, template: CardTemplate) -> None:
-        self.templates.remove(template)
+        self._templates.remove(template)

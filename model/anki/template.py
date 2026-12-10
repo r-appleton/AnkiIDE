@@ -95,3 +95,11 @@ class CardTemplate:
                 variable.revert()
             return True
         return False
+
+    def saved(self) -> None:
+        self.front.saved()
+        self.back.saved()
+        for param in self._parameters:
+            param.saved()
+        for variable in self._variables:
+            variable.saved()

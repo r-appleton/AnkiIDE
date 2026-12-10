@@ -124,24 +124,29 @@ class Collection(Datastore[NoteType]):
         logging.debug('reverting card template changes')
         with self._collector as collector:
             if self.dirty:
-                for model in self.data:
-                    logging.debug(f'revert: processing {model}')
-                    if model.styling.revert():
-                        collector.was_edited(model.styling)
-                    for template in model.templates[:]:
-                        logging.debug(f'revert: processing {template.model} / {template}')
-                        # remove any new templates generated from parameters
-                        if template.new:
-                            model.delete(template)
-                            collector.was_deleted(template)
-                        elif template.dirty:
-                            for side in template.sides:
-                                logging.debug(f'revert: processing {side.template.model} / {side.template} / {side}')
-                                if side.revert():
-                                    collector.was_edited(side)
-                            # may still need to restore original parameters
-                            if template.revert():
-                                collector.was_edited(template)
+                for model in self.data[:]:
+                    if model.new:
+                        logging.debug(f'revert: deleting new note type {model}')
+                        self.data.remove(model)
+                        collector.was_deleted(model)
+                    else:
+                        logging.debug(f'revert: processing {model}')
+                        if model.styling.revert():
+                            collector.was_edited(model.styling)
+                        for template in model.templates[:]:
+                            logging.debug(f'revert: processing {template.model} / {template}')
+                            # remove any new templates generated from parameters
+                            if template.new:
+                                model.delete(template)
+                                collector.was_deleted(template)
+                            elif template.dirty:
+                                for side in template.sides:
+                                    logging.debug(f'revert: processing {side.template.model} / {side.template} / {side}')
+                                    if side.revert():
+                                        collector.was_edited(side)
+                                # may still need to restore original parameters and variables
+                                if template.revert():
+                                    collector.was_edited(template)
             logging.debug(f'... collector: {collector}')
 
     def apply(self) -> None:

@@ -61,12 +61,16 @@ class CardTemplateModel(AbstractProxyModel[NoteType | CardTemplate | EditableTex
     def _delete_model_item(self, model: NoteType) -> None:
         logging.debug(f'deleting model item: {model}')
         sourceitem = self._find_model_item(model)
-        if sourceitem is not None:
+        # nb. there are 0 templates sent by the collector if we are deleting the whole note type
+        if sourceitem is not None and len(model.templates) > 0:
             for template in model.templates:
                 for i in range(0, sourceitem.rowCount()):
                     child = sourceitem.child(i, 0)
                     if child is not None and child.data() == template:
                         sourceitem.removeRow(i)
+            # also remove the note type if all templates have been removed
+            if sourceitem.rowCount() == 0:
+                super()._delete_model_item(model)
         else:
             super()._delete_model_item(model)
 
