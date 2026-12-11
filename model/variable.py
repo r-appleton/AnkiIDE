@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Self
 
 from model.diffs import Diffs
 from model.editable import Editable
@@ -22,6 +23,12 @@ class Variable(Editable[VariableValue]):
 
     def __eq__(self, other) -> bool:
         return isinstance(other, Variable) and self._current_contents == other._current_contents
+
+    def __lt__(self, other: Self) -> bool:
+        return self.name < other.name
+
+    def __gt__(self, other: Self) -> bool:
+        return self.name > other.name
 
     @property
     def name(self) -> str:

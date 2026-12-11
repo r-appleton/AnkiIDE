@@ -27,10 +27,17 @@ class Parameter(Editable[ParameterValue]):
     def __str__(self) -> str:
         return str(self._current_contents)
 
-    def __eq__(self, other) -> bool:
+    def __eq__(self, other: Self) -> bool:
         if isinstance(other, Parameter) and self._current_contents == other._current_contents:
             return self.children == other.children
         return False
+
+
+    def __lt__(self, other: Self) -> bool:
+        return self.name < other.name
+
+    def __gt__(self, other: Self) -> bool:
+        return self.name > other.name
 
     @property
     def dirty(self) -> bool:
