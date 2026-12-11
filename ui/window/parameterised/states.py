@@ -56,7 +56,7 @@ class ParameterIsSelected(AbstractStateManager):
         super().__init__()
         self._editor = editor
         self._editor.data_item_changed.connect(lambda: setattr(self, 'state', self._get_state()))
-        self._editor.selectionModel().currentChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._editor.selectionModel().selectionChanged.connect(lambda: setattr(self, 'state', self._get_state()))
         self.state = self._get_state()
 
     def _get_state(self) -> bool:

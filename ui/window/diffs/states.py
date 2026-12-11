@@ -6,7 +6,7 @@ class IsNewFile(AbstractStateManager):
     def __init__(self, listview: FilesListView):
         super().__init__()
         self._listview = listview
-        self._listview.selectionModel().currentChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._listview.selectionModel().selectionChanged.connect(lambda: setattr(self, 'state', self._get_state()))
         self.state = self._get_state()
 
     def _get_state(self) -> bool:
@@ -17,7 +17,7 @@ class IsDeletedFile(AbstractStateManager):
     def __init__(self, listview: FilesListView):
         super().__init__()
         self._listview = listview
-        self._listview.selectionModel().currentChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._listview.selectionModel().selectionChanged.connect(lambda: setattr(self, 'state', self._get_state()))
         self.state = self._get_state()
 
     def _get_state(self) -> bool:

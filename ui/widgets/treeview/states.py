@@ -22,8 +22,8 @@ class TreeViewItemSelected(AbstractStateManager):
     def __init__(self, treeview: QTreeView):
         super().__init__()
         self._treeview = treeview
-        self._treeview.selectionModel().currentChanged.connect(lambda: setattr(self, 'state', self._get_state()))
+        self._treeview.selectionModel().selectionChanged.connect(lambda: setattr(self, 'state', self._get_state()))
         self.state = self._get_state()
 
     def _get_state(self) -> bool:
-        return self._treeview.currentIndex().isValid()
+        return self._treeview.selectionModel().hasSelection()

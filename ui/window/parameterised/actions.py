@@ -1,7 +1,7 @@
 import logging
 from typing import cast
 
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject, Qt, QItemSelection
 from PySide6.QtWidgets import QMessageBox
 
 from model.datamodel import Datamodel
@@ -105,6 +105,8 @@ class DeleteParameterAction(AbstractAction):
                         logging.debug(f'deleting {param} from {item.parent()}')
                     param.delete()
                     collector.was_edited(template)
+                # the selection model does not issue an event on param deletion, so force states to be reevaluated
+                self._editor.selectionModel().selectionChanged.emit(QItemSelection(), QItemSelection())
 
 
 class NewVariableAction(AbstractAction):
