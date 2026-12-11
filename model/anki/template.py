@@ -4,6 +4,8 @@ import logging
 from functools import total_ordering
 from typing import Self, TYPE_CHECKING
 
+from model.item import DataItem
+from model.list import DataItemList
 from model.parameter import Parameter
 from model.anki.side import CardTemplateSide
 from model.variable import Variable
@@ -13,15 +15,16 @@ if TYPE_CHECKING:
 
 
 @total_ordering
-class CardTemplate:
+class CardTemplate(DataItem):
     def __init__(self, model: NoteType, name: str, front: str | None, back: str | None, parameterised: bool = False):
+        super().__init__(front is None or back is None)
         self.model = model
         self.name = name
         self._front = CardTemplateSide(self, 'Front', front)
         self._back = CardTemplateSide(self, 'Back', back)
         self._parameterised = parameterised
-        self._parameters = self.model.dataloader.parameters(self) if parameterised else []
-        self._variables = self.model.dataloader.variables(self) if parameterised else []
+        self._parameters = self.model.dataloader.parameters(self) if parameterised else DataItemList()
+        self._variables = self.model.dataloader.variables(self) if parameterised else DataItemList()
 
     def __str__(self) -> str:
         return self.name
@@ -46,22 +49,8 @@ class CardTemplate:
         return self._parameterised
 
     @property
-    def new(self) -> bool:
-        return self._front.new or self._back.new
-
-    @property
     def dirty(self) -> bool:
-        if self._front.dirty or self._back.dirty:
-            return True
-
-        for param in self._parameters:
-            if param.dirty:
-                return True
-
-        for variable in self._variables:
-            if variable.dirty:
-                return True
-        return False
+        return super().dirty or self._front.dirty or self._back.dirty or self._parameters.dirty or self._variables.dirty
 
     @property
     def front(self) -> CardTemplateSide:
@@ -76,36 +65,27 @@ class CardTemplate:
         return [self.front, self.back]
 
     @property
-    def parameters(self) -> list[Parameter]:
+    def parameters(self) -> DataItemList[Parameter]:
         return self._parameters
 
     @property
-    def variables(self) -> list[Variable]:
+    def variables(self) -> DataItemList[Variable]:
         return self._variables
 
     def revert(self) -> bool:
-        if self.dirty:
+        if super().revert():
             self.front.revert()
             self.back.revert()
             logging.debug(f'{self} - reverting parameter changes')
-            for param in self._parameters[:]:
-                if param.new:
-                    self._parameters.remove(param)
-                else:
-                    param.revert()
+            self._parameters.revert()
             logging.debug(f'{self} - reverting variable changes')
-            for variable in self._variables[:]:
-                if variable.new:
-                    self._variables.remove(variable)
-                else:
-                    variable.revert()
+            self._variables.revert()
             return True
         return False
 
     def saved(self) -> None:
+        super().saved()
         self.front.saved()
         self.back.saved()
-        for param in self._parameters:
-            param.saved()
-        for variable in self._variables:
-            variable.saved()
+        self._parameters.saved()
+        self._variables.saved()

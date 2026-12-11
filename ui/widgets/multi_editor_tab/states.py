@@ -79,6 +79,13 @@ class CanRevert(AbstractEditorStateManager):
         self._collector = Datamodel.instance.datastore(self._editor.data).collector
         self._collector.edited.connect(self._set_enabled_status)
 
+    def _data_item_changed(self, editor: Editor):
+        if self._editor == editor:
+            # ensure that a connection exists with the collector signal
+            self._before_change()
+            self._after_change()
+            super()._data_item_changed(editor)
+
     def _get_state(self) -> bool:
         if self._editor is None or self._editor.data is None:
             return False

@@ -7,7 +7,7 @@ from model.dataloaders.null import NullDataLoader
 from model.anki.note import NoteType
 from model.anki.styling import Styling
 from model.anki.template import CardTemplateSide, CardTemplate
-from model.text import EditableText
+from model.item import DataItem
 from model.files.textfile import TextFile
 
 T = TypeVar('T')
@@ -60,23 +60,23 @@ class Collector[T]:
     def changes(self) -> list[T]:
         return self._edited
 
-    def was_added(self, data: NoteType | CardTemplate | EditableText) -> None:
+    def was_added(self, data: DataItem) -> None:
         self._append_data(self._added, data)
 
-    def was_deleted(self, data: NoteType | CardTemplate | EditableText) -> None:
+    def was_deleted(self, data: DataItem) -> None:
         self._append_data(self._deleted, data)
 
-    def was_edited(self, data: NoteType | CardTemplate | EditableText) -> None:
+    def was_edited(self, data: DataItem) -> None:
         self._append_data(self._edited, data)
 
     @staticmethod
-    def _append_data(data: list[NoteType | TextFile], item: NoteType | CardTemplate | EditableText) -> None:
+    def _append_data(data: list[NoteType | TextFile], item: DataItem) -> None:
         if isinstance(item, TextFile):
             if item not in data:
                 data.append(item)
         elif isinstance(item, NoteType):
             if item not in data:
-                data.append(NoteType(item.name, NullDataLoader()))
+                data.append(NoteType(item.name, NullDataLoader(), item.new))
         elif isinstance(item, Styling):
             model = Collector._get_new_or_existing_model(data, item.model)
             model._styling = Styling(model, item.contents())
@@ -88,7 +88,7 @@ class Collector[T]:
                     # for new templates the new side information must be passed on
                     t.front.replace_all(item.front.contents())
                     t.back.replace_all(item.back.contents())
-                model.add(t)
+                model.templates.append(t)
         elif isinstance(item, CardTemplateSide):
             model = Collector._get_new_or_existing_model(data, item.template.model)
             # if exists, update existing template
@@ -100,8 +100,8 @@ class Collector[T]:
                     else:
                         front = template.front.contents()
                         t = CardTemplate(model, item.template.name, front, item.contents(), item.template.parameterised)
-                    model.delete(template)
-                    model.add(t)
+                    model.templates.remove(template)
+                    model.templates.append(t)
                     return
 
             # else create new template, ensuring that the sides are marked as 'new'
@@ -111,13 +111,13 @@ class Collector[T]:
             else:
                 t = CardTemplate(model, item.template.name, None, None, item.template.parameterised)
                 t.back.replace_all(item.contents())
-            model.add(t)
+            model.templates.append(t)
 
     @staticmethod
     def _get_new_or_existing_model(data: list[NoteType], value: NoteType) -> NoteType:
         if value in data:
             return data[data.index(value)]
         else:
-            model = NoteType(value.name, NullDataLoader())
+            model = NoteType(value.name, NullDataLoader(), value.new)
             data.append(model)
             return model

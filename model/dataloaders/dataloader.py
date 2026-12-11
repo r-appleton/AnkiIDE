@@ -3,6 +3,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import TYPE_CHECKING, Self
 
+from model.list import DataItemList
 from model.parameter import Parameter
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
@@ -44,15 +45,15 @@ class DataLoader:
         pass
 
     @abstractmethod
-    def templates(self, model: NoteType) -> list[CardTemplate]:
+    def templates(self, model: NoteType) -> DataItemList[CardTemplate]:
         pass
 
     @abstractmethod
-    def parameters(self, template: CardTemplate) -> list[Parameter]:
+    def parameters(self, template: CardTemplate) -> DataItemList[Parameter]:
         pass
 
     @abstractmethod
-    def variables(self, template: CardTemplate) -> list[Variable]:
+    def variables(self, template: CardTemplate) -> DataItemList[Variable]:
         pass
 
     @abstractmethod

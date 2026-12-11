@@ -3,6 +3,7 @@ from typing import Self
 
 from model.diffs import Diffs
 from model.editable import Editable
+from model.list import DataItemList
 
 
 @dataclass
@@ -19,7 +20,7 @@ class Parameter(Editable[ParameterValue]):
     def __init__(self, parent: Self | None, name: str, value: str, mapping: str | None = None, new: bool = False):
         super().__init__(ParameterValue(name, value, value if mapping is None else mapping), new)
         self._parent = parent
-        self.children = []
+        self.children = DataItemList()
         if parent is not None:
             self._parent.children.append(self)
 
@@ -33,13 +34,7 @@ class Parameter(Editable[ParameterValue]):
 
     @property
     def dirty(self) -> bool:
-        if super().dirty:
-            return True
-
-        for child in self.children:
-            if child.dirty:
-                return True
-        return False
+        return super().dirty or self.children.dirty
 
     @property
     def parent(self) -> Self:
@@ -102,12 +97,10 @@ class Parameter(Editable[ParameterValue]):
     def revert(self) -> bool:
         if self.dirty:
             super().revert()
-            for child in self.children:
-                child.revert()
+            self.children.revert()
             return True
         return False
 
     def saved(self) -> None:
         super().saved()
-        for child in self.children:
-            child.saved()
+        self.children.saved()

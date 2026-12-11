@@ -2,31 +2,20 @@ import copy
 from typing import TypeVar
 
 from model.diffs import Diffs
+from model.item import DataItem
 
 T = TypeVar('T')
 
 
-class Editable[T]:
+class Editable[T](DataItem):
     def __init__(self, contents: T, new: bool = False):
+        super().__init__(new)
         self._original_contents = contents
         self._current_contents = copy.deepcopy(contents)
-        self._new = new
-        self._deleted = False
-
-    @property
-    def new(self) -> bool:
-        return self._new
-
-    @property
-    def deleted(self) -> bool:
-        return self._deleted
 
     @property
     def dirty(self) -> bool:
-        return self.new or self._deleted or self._original_contents != self._current_contents
-
-    def delete(self) -> None:
-        self._deleted = True
+        return super().dirty or self._original_contents != self._current_contents
 
     def diffs(self) -> Diffs:
         if self._deleted:
@@ -38,13 +27,11 @@ class Editable[T]:
             return Diffs('', '')
 
     def revert(self) -> bool:
-        if self.dirty:
-            self._deleted = False
+        if super().revert():
             self._current_contents = copy.deepcopy(self._original_contents)
             return True
         return False
 
     def saved(self) -> None:
-        self._new = False
-        self._deleted = False
+        super().saved()
         self._original_contents = self._current_contents

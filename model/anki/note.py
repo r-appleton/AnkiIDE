@@ -2,18 +2,21 @@ from functools import total_ordering
 from typing import Self
 
 from model.dataloaders.dataloader import DataLoader
+from model.item import DataItem
+from model.list import DataItemList
 from model.text import EditableText
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
 
 
 @total_ordering
-class NoteType:
-    def __init__(self, name: str, dataloader: DataLoader):
+class NoteType(DataItem):
+    def __init__(self, name: str, dataloader: DataLoader, new: bool = False):
+        super().__init__(new)
         self.name = name
         self._dataloader = dataloader
         self._fields: list[str] | None = None
-        self._templates: list[CardTemplate] | None = None
+        self._templates: DataItemList[CardTemplate] | None = None
         self._styling: Styling | None = None
 
     def __str__(self) -> str:
@@ -48,19 +51,8 @@ class NoteType:
         return False
 
     @property
-    def new(self) -> bool:
-        # styling will be new for a new note type
-        # nb. new styling is never added to an existing note type
-        return self.styling.new
-
-    @property
     def dirty(self) -> bool:
-        # card templates are always not dirty when first loaded
-        if self._templates is not None:
-            for template in self.templates:
-                if template.dirty:
-                    return True
-        return self.styling.dirty
+        return super().dirty or self.styling.dirty or self.templates.dirty
 
     @property
     def dataloader(self) -> DataLoader:
@@ -73,7 +65,7 @@ class NoteType:
         return self._fields
 
     @property
-    def templates(self) -> list[CardTemplate]:
+    def templates(self) -> DataItemList[CardTemplate]:
         if self._templates is None:
             self._templates = self._dataloader.templates(self)
         return self._templates
@@ -85,25 +77,15 @@ class NoteType:
         return self._styling
 
     def revert(self) -> bool:
-        if self.dirty:
+        if super().revert():
             self._fields = None
             self._styling.revert()
-            for template in self._templates[:]:
-                # remove any new templates generated from parameters
-                if template.new:
-                    self.delete(template)
-                else:
-                    template.revert()
+            # also removes any new templates generated from parameters
+            self._templates.revert()
             return True
         return False
 
     def saved(self) -> None:
+        super().saved()
         self.styling.saved()
-        for template in self._templates:
-            template.saved()
-
-    def add(self, template: CardTemplate) -> None:
-        self._templates.append(template)
-
-    def delete(self, template: CardTemplate) -> None:
-        self._templates.remove(template)
+        self._templates.saved()

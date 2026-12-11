@@ -15,6 +15,7 @@ class TreeView(QTreeView):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setHeaderHidden(True)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
 
     def model(self) -> AbstractProxyModel[C, T]:
@@ -23,7 +24,7 @@ class TreeView(QTreeView):
     def setModel(self, model: AbstractProxyModel[C, T]) -> None:
         super().setModel(model)
         model.invalidated.connect(self.selection.emit)
-        self.selectionModel().currentChanged.connect(self._selected_changed)
+        self.selectionModel().selectionChanged.connect(lambda: self.selection.emit())
 
     @property
     def filter(self) -> Callable[[C], bool]:
@@ -37,10 +38,6 @@ class TreeView(QTreeView):
     @property
     def selected(self) -> T | None:
         return self.item(self.currentIndex())
-
-    def _selected_changed(self, current: QModelIndex, previous: QModelIndex) -> None:
-        if current != previous:
-            self.selection.emit()
 
     def item(self, index: QModelIndex) -> T | None:
         model = self.model()

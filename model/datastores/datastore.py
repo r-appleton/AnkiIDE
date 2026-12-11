@@ -9,12 +9,10 @@ T = TypeVar('T')
 class Datastore[T]:
     def __init__(self, collector: type(Collector)):
         self.data: list[T] = []
-        self._added = []
         self._deleted = []
         self._collector = collector(self)
 
     def __enter__(self) -> Self:
-        self._added = []
         self._deleted = []
         return self
 

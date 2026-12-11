@@ -134,14 +134,14 @@ class Collection(Datastore[NoteType]):
                         if model.styling.revert():
                             collector.was_edited(model.styling)
                         for template in model.templates[:]:
-                            logging.debug(f'revert: processing {template.model} / {template}')
+                            logging.debug(f'revert: processing {model} / {template}')
                             # remove any new templates generated from parameters
                             if template.new:
-                                model.delete(template)
+                                model.templates.remove(template)
                                 collector.was_deleted(template)
                             elif template.dirty:
                                 for side in template.sides:
-                                    logging.debug(f'revert: processing {side.template.model} / {side.template} / {side}')
+                                    logging.debug(f'revert: processing {model} / {template} / {side}')
                                     if side.revert():
                                         collector.was_edited(side)
                                 # may still need to restore original parameters and variables

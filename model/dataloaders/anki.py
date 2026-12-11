@@ -8,6 +8,7 @@ import urllib.request
 from typing import TYPE_CHECKING
 
 from model.dataloaders.dataloader import DataLoader, Transaction
+from model.list import DataItemList
 from model.text import EditableText
 from model.parameter import Parameter
 from model.settings import Settings
@@ -101,16 +102,18 @@ class AnkiDataLoader(DataLoader):
         styling = self.anki('modelStyling', {'modelName': model.name})['css']
         return Styling(model, styling)
 
-    def templates(self, model: NoteType) -> list[CardTemplate]:
+    def templates(self, model: NoteType) -> DataItemList[CardTemplate]:
         logging.debug(f'{model} loading Anki templates')
         data = self.anki('modelTemplates', {'modelName': model.name})
-        return [CardTemplate(model, name, sides['Front'], sides['Back']) for name, sides in data.items()]
+        templates = DataItemList()
+        templates.extend([CardTemplate(model, name, sides['Front'], sides['Back']) for name, sides in data.items()])
+        return templates
 
-    def parameters(self, template: CardTemplate) -> list[Parameter]:
-        return []
+    def parameters(self, template: CardTemplate) -> DataItemList[Parameter]:
+        return DataItemList()
 
-    def variables(self, template: CardTemplate) -> list[Variable]:
-        return []
+    def variables(self, template: CardTemplate) -> DataItemList[Variable]:
+        return DataItemList()
 
     def transaction(self) -> Transaction:
         return AnkiDataLoaderTransaction()

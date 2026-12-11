@@ -21,7 +21,7 @@ class ItemIsSelected(AbstractStateManager):
         self.state = self._get_state()
 
     def _get_state(self) -> bool:
-        return self._treeview.selected is not None
+        return self._treeview.selectionModel().hasSelection()
 
 
 class TypeIsSelected[T](ItemIsSelected):

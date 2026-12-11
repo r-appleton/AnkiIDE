@@ -48,7 +48,7 @@ class DialogTemplate(QDialog):
 
             if model is None:
                 # the selected note type was not previously parameterised
-                model = NoteType(self._models.currentText(), LocalDataLoader.instance)
+                model = NoteType(self._models.currentText(), LocalDataLoader.instance, True)
                 Datamodel.instance.parameterised.data.append(model)
 
             # the new template name must be unique within the note type
@@ -58,5 +58,5 @@ class DialogTemplate(QDialog):
                 with Datamodel.instance.parameterised.collector as collector:
                     # only add to data store: file is created when all data is saved
                     template = CardTemplate(model, self._name.text(), None, None, True)
-                    model.add(template)
+                    model.templates.append(template)
                     collector.was_added(template)

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Self
 
 from model.dataloaders.anki import AnkiDataLoader
 from model.dataloaders.dataloader import DataLoader, Transaction
+from model.list import DataItemList
 from model.text import EditableText
 from model.settings import Settings
 from model.anki.side import CardTemplateSide
@@ -179,9 +180,9 @@ class LocalDataLoader(DataLoader):
         # we only have styling for notes without parameterized cards
         return Styling(model, self._data[model.name]['styling'] if model.name in self._data else None)
 
-    def templates(self, model: NoteType) -> list[CardTemplate]:
+    def templates(self, model: NoteType) -> DataItemList[CardTemplate]:
         logging.debug(f'{model} loading parameterised templates')
-        found = []
+        found = DataItemList()
         if model.name in self._data:
             for name in self._data[model.name]['templates']:
                 config = self._data[model.name]['templates'][name]
@@ -189,9 +190,9 @@ class LocalDataLoader(DataLoader):
                 found.append(template)
         return found
 
-    def parameters(self, template: CardTemplate) -> list[Parameter]:
+    def parameters(self, template: CardTemplate) -> DataItemList[Parameter]:
         logging.debug(f'{template} loading parameters from parameterised data')
-        parameters = []
+        parameters = DataItemList()
         # if new parameterised template no definition exists in the config file
         if template.model.name in self._data and template.name in self._data[template.model.name]['templates']:
             data = self._data[template.model.name]['templates'][template.name]['params']
@@ -213,9 +214,9 @@ class LocalDataLoader(DataLoader):
 
         return parameters
 
-    def variables(self, template: CardTemplate) -> list[Variable]:
+    def variables(self, template: CardTemplate) -> DataItemList[Variable]:
         logging.debug(f'{template} loading variables from parameterised data')
-        items = []
+        items = DataItemList()
         # if new parameterised template no variables exists in the config file
         if template.model.name in self._data and template.name in self._data[template.model.name]['templates']:
             for k, v in self._data[template.model.name]['templates'][template.name]['variables'].items():

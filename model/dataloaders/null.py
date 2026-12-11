@@ -1,5 +1,6 @@
 from model.dataloaders.dataloader import DataLoader, Transaction
 from model.anki.note import NoteType
+from model.list import DataItemList
 from model.parameter import Parameter
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
@@ -20,14 +21,14 @@ class NullDataLoader(DataLoader):
     def styling(self, model: NoteType) -> EditableText:
         return Styling(model)
 
-    def templates(self, model: NoteType) -> list[CardTemplate]:
-        return []
+    def templates(self, model: NoteType) -> DataItemList[CardTemplate]:
+        return DataItemList()
 
-    def parameters(self, template: CardTemplate) -> list[Parameter]:
-        return []
+    def parameters(self, template: CardTemplate) -> DataItemList[Parameter]:
+        return DataItemList()
 
-    def variables(self, template: CardTemplate) -> list[Variable]:
-        return []
+    def variables(self, template: CardTemplate) -> DataItemList[Variable]:
+        return DataItemList()
 
     def transaction(self) -> Transaction:
         return Transaction()

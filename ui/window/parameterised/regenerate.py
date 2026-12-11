@@ -66,7 +66,7 @@ class RegenerateAction(AbstractAction):
                     if template is None:
                         template = CardTemplate(model, name, None, None)
                         # add new generated template to anki note type
-                        model.add(template)
+                        model.templates.append(template)
 
                     self._regenerate_side(template.front, item.front, params)
                     self._regenerate_side(template.back, item.back, params)
