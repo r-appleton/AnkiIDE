@@ -43,7 +43,7 @@ class DeleteTemplateAction(AbstractAction):
     def _execute(self) -> None:
         with Datamodel.instance.parameterised.collector as collector:
             template = self._treeview.selected
-            template.model.delete(template)
+            template.model.templates.remove(template)
             collector.was_deleted(template)
 
 
