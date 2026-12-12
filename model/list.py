@@ -21,6 +21,7 @@ class DataItemList(list[T]):
     def remove(self, item: DataItem):
         super().remove(item)
         if not item.new:
+            item.delete()
             # actual deletion is done on saving
             self._deleted.append(item)
 

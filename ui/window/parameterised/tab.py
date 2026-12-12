@@ -54,7 +54,7 @@ class TabParameterised(AbstractCardTab):
         toolbar2.add_separator(['Front', 'Back'])
         toolbar2.add_tree_actions(self._params, self)
         toolbar2.addAction(NewParameterAction(self._params, self._editors))
-        toolbar2.addAction(DeleteParameterAction(self._params, self._templates, self._editors))
+        toolbar2.addAction(DeleteParameterAction(self._params, self._editors))
         # nb. inplace editing used for editing parameter values
         toolbar2.add_separator([TABNAME_PARAMS])
         toolbar2.addAction(NewVariableAction(self._vars, self._editors))

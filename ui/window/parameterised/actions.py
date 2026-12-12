@@ -78,35 +78,34 @@ class NewParameterAction(AbstractAction):
 
 
 class DeleteParameterAction(AbstractAction):
-    def __init__(self, editor: ParameterEditor, treeview: TreeView, editors: MultiEditorTab,
-                 parent: QObject | None = None):
+    def __init__(self, editor: ParameterEditor, editors: MultiEditorTab, parent: QObject | None = None):
         super().__init__(Icon.BLOCK_DELETE, 'Delete parameter', 'Delete parameter', parent)
         selected = EditorTabIsSelected(editors, [TABNAME_PARAMS])
         self.state_manager(And([selected, TreeViewHasData(editor), ParameterIsSelected(editor), ContentMode(editors)]))
         self.visibility_manager(selected)
         self._editor = editor
-        self._treeview = treeview
 
     def _execute(self) -> None:
-        template = self._treeview.selected
-        if isinstance(template, CardTemplate):
-            item = self._editor.selected
-            param = item.data()[0]
-            reply = QMessageBox.question(None,
-                                         'Delete Parameter',
-                                         f'Delete {param}?',
-                                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                                         QMessageBox.StandardButton.No)
-            if reply == QMessageBox.StandardButton.Yes:
-                with Datamodel.instance.parameterised.collector as collector:
-                    if item.parent() is None:
-                        logging.debug(f'deleting top level parameter {param}')
-                    else:
-                        logging.debug(f'deleting {param} from {item.parent()}')
-                    param.delete()
-                    collector.was_edited(template)
-                # the selection model does not issue an event on param deletion, so force states to be reevaluated
-                self._editor.selectionModel().selectionChanged.emit(QItemSelection(), QItemSelection())
+        item = self._editor.selected
+        param = item.data()[0]
+        reply = QMessageBox.question(None,
+                                     'Delete Parameter',
+                                     f'Delete {param}?',
+                                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                                     QMessageBox.StandardButton.No)
+        if reply == QMessageBox.StandardButton.Yes:
+            with Datamodel.instance.parameterised.collector as collector:
+                if param.parent is None:
+                    logging.debug(f'deleting top level parameter {param}')
+                    self._editor.data.parameters.remove(param)
+                else:
+                    logging.debug(f'deleting {param} from {item.parent()}')
+                    param.parent.children.remove(param)
+                    param.remove_peer_level_copies()
+                collector.was_edited(self._editor.data)
+
+            # the selection model does not issue an event on param deletion, so force states to be reevaluated
+            self._editor.selectionModel().selectionChanged.emit(QItemSelection(), QItemSelection())
 
 
 class NewVariableAction(AbstractAction):
@@ -130,9 +129,9 @@ class DeleteVariableAction(AbstractAction):
         self._editor = editor
 
     def _execute(self) -> None:
-        if self._editor.data is not None:
-            with Datamodel.instance.parameterised.collector as collector:
-                for item in self._editor.selectedItems():
-                    logging.debug(f'deleting variable: {self._editor.item(item.row(), 0).text()}')
-                    self._editor.item(item.row(), 1).data(Qt.ItemDataRole.UserRole).delete()
-                    collector.was_edited(self._editor.data)
+        with Datamodel.instance.parameterised.collector as collector:
+            for item in self._editor.selectedItems():
+                logging.debug(f'deleting variable: {self._editor.item(item.row(), 0).text()}')
+                variable = self._editor.item(item.row(), 1).data(Qt.ItemDataRole.UserRole)
+                self._editor.data.variables.remove(variable)
+                collector.was_edited(self._editor.data)

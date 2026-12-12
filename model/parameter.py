@@ -20,7 +20,7 @@ class Parameter(Editable[ParameterValue]):
     def __init__(self, parent: Self | None, name: str, value: str, mapping: str | None = None, new: bool = False):
         super().__init__(ParameterValue(name, value, value if mapping is None else mapping), new)
         self._parent = parent
-        self.children = DataItemList()
+        self.children = DataItemList[Parameter]()
         if parent is not None:
             self._parent.children.append(self)
 
@@ -31,7 +31,6 @@ class Parameter(Editable[ParameterValue]):
         if isinstance(other, Parameter) and self._current_contents == other._current_contents:
             return self.children == other.children
         return False
-
 
     def __lt__(self, other: Self) -> bool:
         return self.name < other.name
@@ -111,3 +110,22 @@ class Parameter(Editable[ParameterValue]):
     def saved(self) -> None:
         super().saved()
         self.children.saved()
+
+    def add_peer_level_copies(self) -> None:
+        params = self._root().find(self.parent.name)
+        for param in params:
+            if param != self.parent:
+                Parameter(param, self.name, self.value, self.mapping, self.new)
+
+    def remove_peer_level_copies(self) -> None:
+        params = self._root().find(self.parent.name)
+        for param in params:
+            for child in param.children[:]:
+                if child == self:
+                    param.children.remove(child)
+
+    def _root(self) -> Self:
+        param = self
+        while param.parent is not None:
+            param = param.parent
+        return param

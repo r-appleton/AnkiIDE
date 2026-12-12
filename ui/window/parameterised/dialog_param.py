@@ -1,4 +1,3 @@
-
 from PySide6.QtWidgets import QDialog, QGridLayout, QDialogButtonBox, QLabel, QLineEdit, QWidget
 
 from model.datamodel import Datamodel
@@ -52,5 +51,6 @@ class DialogParameter(QDialog):
                 self._editor.data.parameters.append(param)
             else:
                 parent = self._editor.selected.data()[0]
-                Parameter(parent, self._name.text(), self._value.text(), self._mapping.text(), True)
+                param = Parameter(parent, self._name.text(), self._value.text(), self._mapping.text(), True)
+                param.add_peer_level_copies()
             collector.was_edited(self._editor.data)
