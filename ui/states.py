@@ -17,15 +17,16 @@ class AbstractStateManager(QObject):
 
     @state.setter
     def state(self, state: bool) -> None:
-        self._state = state
-        self.state_changed.emit(state)
+        if self._state != state:
+            self._state = state
+            self.state_changed.emit(state)
 
 
 class Not(AbstractStateManager):
-    def __init__(self, state: AbstractStateManager):
+    def __init__(self, target: AbstractStateManager):
         super().__init__()
-        self.state = not state
-        state.state_changed.connect(lambda b: setattr(self, 'state', not b))
+        self.state = not target
+        target.state_changed.connect(lambda b: setattr(self, 'state', not b))
 
 
 class And(AbstractStateManager):
