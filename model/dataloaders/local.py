@@ -63,8 +63,8 @@ class LocalDataTransaction(Transaction):
                     else:
                         saved.append(template)
                         templates[template.name] = {}
-                        templates[template.name]['front'] = self.__save_card_template_side(template.front)
-                        templates[template.name]['back'] = self.__save_card_template_side(template.back)
+                        templates[template.name]['front'] = self._save_card_template_side(template.front)
+                        templates[template.name]['back'] = self._save_card_template_side(template.back)
                         templates[template.name]['params'] = self._save_parameters(template)
                         templates[template.name]['variables'] = self._save_variables(template)
                         logging.debug(f'{template} parameter data to be saved is\n{templates[template.name]['params']}')
@@ -75,21 +75,16 @@ class LocalDataTransaction(Transaction):
         return saved
 
     @staticmethod
-    def __save_card_template_side(side: CardTemplateSide) -> str:
+    def _save_card_template_side(side: CardTemplateSide) -> str:
         # remove common block contents before saving (just leave markers)
         from model.datamodel import Datamodel
         for include in Datamodel.instance.includes:
-            previous = []
-            while side.contains(include):
-                text = side.contents()
-                start, end = side.get_block_position(text, include)
-                # contains() finds block markers around empty content so check if this block was found before
-                if start in previous:
-                    # if we have then it means that all of the blocks have been processed
-                    break
-                previous.append(start)
-                start, end, whitespace = include.adjust_to_block_contents(text, start, end)
-                side.replace_all(text[:start] + whitespace + text[end:])
+            if side.contains(include):
+                start, end = side.get_block_position(side.contents(), include)
+                while start != -1 and end != -1:
+                    text = side.contents()
+                    side.replace_all(text[:start] + include.remove_block_contents(text, start, end) + text[end:])
+                    start, end = side.get_block_position(side.contents(), include, start + 1)
         contents = side.contents()
         side.saved()
         return contents

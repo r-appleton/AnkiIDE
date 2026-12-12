@@ -39,39 +39,35 @@ class CardTemplateSide(EditableText):
 
     def contains(self, include: Include) -> bool:
         # checks if this side uses the included block
-        start, end = CardTemplateSide.get_block_position(self._current_contents, include)
+        start, end = self.get_block_position(self._current_contents, include)
         return start != -1 and end != -1
 
     def contained(self, include: Include) -> bool:
         # checks if the original of this side uses the included block
-        start, end = CardTemplateSide.get_block_position(self._original_contents, include)
+        start, end = self.get_block_position(self._original_contents, include)
         return start != -1 and end != -1
 
     def update(self, include: Include) -> bool:
-        start, end = CardTemplateSide.get_block_position(self._current_contents, include)
+        changed = False
 
-        if start == -1 and end == -1:
-            return False
-        elif start == -1:
-            raise RuntimeError(f'{self.fullname()}\n{include.start_marker} not found.')
-        elif end == -1:
-            raise RuntimeError(f'{self.fullname()}\n{include.end_marker} not found.')
-        elif end < start:
-            # existing injected block, validate marker positions
-            raise RuntimeError(f'{self.fullname()}\n{include.end_marker} occurs before {include.start_marker}.')
-        else:
-            # update block content
-            indent = 0
-            if start > 0:
-                newline = self._current_contents.rfind('\n', 0, start)
-                if newline > -1:
-                    indent = start - newline - 1
-            block = include.shared_block(indent).strip()
-            contents = self._current_contents[:start] + block + self._current_contents[end:]
-            changed = contents != self._current_contents
-            if changed:
-                self._current_contents = contents
-                return True
+        if self.contains(include):
+            start, end = self.get_block_position(self._current_contents, include)
+            while start != -1 and end != -1:
+                # update block content
+                indent = 0
+                if start > 0:
+                    newline = self._current_contents.rfind('\n', 0, start)
+                    if newline > -1:
+                        indent = start - newline - 1
+                block = include.shared_block(indent).strip()
+                contents = self._current_contents[:start] + block + self._current_contents[end:]
+                if contents != self._current_contents:
+                    self._current_contents = contents
+                    changed = True
+
+                start, end = self.get_block_position(self._current_contents, include, start + indent + 1)
+
+        return changed
 
     @staticmethod
     def get_block_position(text: str, include: Include, offset: int = 0) -> tuple[int, int]:

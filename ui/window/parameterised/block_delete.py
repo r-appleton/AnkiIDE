@@ -38,12 +38,37 @@ class DeleteBlockContentsAction(AbstractAction):
 
         if include is not None:
             editor = cast(TextEditor, self._editors.editor)
-            # select frist block after the current cursor position
             cursor = editor.textCursor()
-            start, end = CardTemplateSide.get_block_position(editor.toPlainText(), include, cursor.position())
-            # if the block was not found try again from the start of the document
-            if start == -1:
-                start, end = CardTemplateSide.get_block_position(editor.toPlainText(), include, 0)
+            text = editor.toPlainText()
+
+            # first test if the cursor is inside of a block
+            pos1 = text.rfind('<!--', 0, cursor.position())
+            pos2 = pos1 + len(include.start_marker)
+            pos3 = pos1 + len(include.end_marker)
+            if pos1 > -1 and pos2 > cursor.position() and text[pos1:pos2] == include.start_marker:
+                # ... allowing for the cursor to be inside of a start marker
+                start = pos1
+                end = text.find(include.end_marker, start)
+                if end != -1:
+                    end += len(include.end_marker)
+            elif pos1 > -1 and pos3 > cursor.position() and text[pos1:pos3] == include.end_marker:
+                # ... or for the cursor to be inside of an end marker
+                start = text.rfind(include.start_marker, 0, pos3)
+                end = pos3
+            else:
+                start = text.rfind(include.start_marker, 0, cursor.position())
+                end = -1 if start == -1 else text.find(include.end_marker, start)
+
+                if start != -1 and end != -1 and end > cursor.position():
+                    # cursor was inside of a block
+                    end += len(include.end_marker)
+                else:
+                    # as cursor is outside of a block select the first block after the current cursor position
+                    start, end = CardTemplateSide.get_block_position(text, include, cursor.position())
+
+                    # if a block was not found try again from the start of the document
+                    if start == -1 or end == -1:
+                        start, end = CardTemplateSide.get_block_position(text, include, 0)
 
             if start == -1:
                 msg = f'The {include.start_marker} marker was not found'
@@ -52,6 +77,5 @@ class DeleteBlockContentsAction(AbstractAction):
                 msg = f'The {include.end_marker} marker was not found'
                 QMessageBox.information(self.parent(), 'Remove common block contents', msg)
             else:
-                start, end, whitespace = include.adjust_to_block_contents(editor.toPlainText(), start, end)
                 selection = editor.select(start, end)
-                selection.replace_selected_text(whitespace)
+                selection.replace_selected_text(include.remove_block_contents(text, start, end))
