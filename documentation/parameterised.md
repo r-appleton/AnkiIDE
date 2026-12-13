@@ -74,7 +74,7 @@ replaced, and then any variables found are replaced.
 This permits the variable name to be generated using parameters, which in turn provides for more complex substitutions
 base on parameter values.
 
-> If a *TENSE* parameter is defined with values of `present` and `future` then `$(ENGLISH-${TENSE})` would be
+> If a *TENSE* parameter is defined with values of `present` and `future` then `%(ENGLISH-${TENSE})` would be
 > replaced by the value of the 'ENGLISH-present' variable or 'ENGLISH-future' variable, depending on the parameter value
 > used in the card generation.
 

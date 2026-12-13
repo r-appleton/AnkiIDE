@@ -2,7 +2,7 @@ import markdown
 from pathlib import Path
 
 cd = Path(__file__).parent
-doc_dir = cd.parent / 'help'
+doc_dir = cd.parent / 'resources' / 'help'
 
 for file in cd.glob('*.md'):
     body = markdown.markdown(file.read_text(encoding='utf-8'),
