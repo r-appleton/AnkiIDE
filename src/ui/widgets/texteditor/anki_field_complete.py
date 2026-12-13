@@ -4,8 +4,7 @@ import re
 from enum import Enum
 from typing import TYPE_CHECKING, cast
 
-from PyQt6.QtCore import QModelIndex
-from PySide6.QtCore import Qt, QObject, QEvent, QItemSelectionModel, QSize
+from PySide6.QtCore import Qt, QObject, QEvent, QItemSelectionModel, QSize, QModelIndex
 from PySide6.QtGui import QTextCursor, QKeyEvent, QStandardItemModel, QStandardItem, QPainter, QPalette
 from PySide6.QtWidgets import QCompleter, QStyledItemDelegate, QWidget, QStyleOptionViewItem, QStyle
 

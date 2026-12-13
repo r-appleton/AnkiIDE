@@ -1,7 +1,10 @@
 import json
 import logging
+import os
+import platform
 import sys
 from json import JSONDecodeError
+from pathlib import Path
 from typing import Self, TypeVar, Type
 
 from PySide6.QtCore import Signal
@@ -64,14 +67,20 @@ class Settings:
             Settings.instance = super().__new__(cls)
         return cls.instance
 
-    def __init__(self, filename: str, apply: bool) -> None:
-        self._filename = filename
+    def __init__(self, filename: str | None, apply: bool) -> None:
+        userdir = self.get_user_data_dir()
+        if filename is None:
+            self.initialise_user_data_dir(userdir)
+            self._filename = userdir / 'config.json'
+        else:
+            self._filename = Path(filename)
+
         self._data = {}
         self._logging = logging.getLevelName(logging.getLogger().getEffectiveLevel())
         self._apply = apply
         self._anki_connect_url = SettingsStringProperty('anki connect url', 'http://127.0.0.1:8765')
-        self._includes_directory = SettingsStringProperty('includes directory', './data/includes')
-        self._parameterised_config = SettingsStringProperty('parameterised config', './data/parameterised.json')
+        self._includes_directory = SettingsStringProperty('includes directory', str(userdir / 'includes'))
+        self._parameterised_config = SettingsStringProperty('parameterised config', str(userdir / 'parameterised.json'))
         self._parameter_start_marker = SettingsStringProperty('parameter start marker', '${')
         self._parameter_end_marker = SettingsStringProperty('parameter end marker', '}')
         self._mapping_start_marker = SettingsStringProperty('mapping start marker', '$${')
@@ -116,10 +125,10 @@ class Settings:
         self._autocomplete_alt_foreground = SettingsStringProperty('autocomplete alt foreground', '#00007f')
 
     def __str__(self) -> str:
-        return self._filename
+        return str(self._filename)
 
     def __enter__(self) -> Self:
-        with open(self._filename, 'r', encoding='utf-8') as f:
+        with self._filename.open('r', encoding='utf-8') as f:
             try:
                 self._data = json.load(f)
             except JSONDecodeError as x:
@@ -595,10 +604,36 @@ class Settings:
         self._autocomplete_background.write(self._data)
         self._autocomplete_alt_foreground.write(self._data)
 
-        with open(self._filename, 'w', encoding='utf-8') as f:
+        with self._filename.open('w', encoding='utf-8') as f:
             # noinspection PyTypeChecker
             json.dump(self._data, f, indent=4)
 
         if logging.getLogger().level != self._logging:
             logging.getLogger().setLevel(self._logging)
             logging.info(f'logging now at: {logging.getLevelName(logging.getLogger().getEffectiveLevel())}')
+
+    @staticmethod
+    def get_user_data_dir() -> Path:
+        system = platform.system()
+        if system == 'Windows':
+            return Path(os.environ['LOCALAPPDATA']) / APPNAME
+        elif system == 'Linux':
+            return Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'anki-ide'
+        elif system == 'Darwin':
+            return Path.home() / 'Library/Application Support' / APPNAME
+        else:
+            raise RuntimeError('Unsupported operating system')
+
+    @staticmethod
+    def initialise_user_data_dir(base: Path) -> None:
+        base.mkdir(parents=True, exist_ok=True)
+        (base / 'includes').mkdir(parents=True, exist_ok=True)
+
+        # create empty json data files
+        config = base / 'config.json'
+        if not config.exists():
+            config.write_text(json.dumps({}), encoding='utf-8')
+
+        parameterised = base / 'parameterised.json'
+        if not parameterised.exists():
+            parameterised.write_text(json.dumps({}), encoding='utf-8')

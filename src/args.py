@@ -19,8 +19,8 @@ def parse_args() -> Namespace:
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
 
-    parser.add_argument('--apply',             action='store_true',help='Actually modify Anki. Without this option the script only reports what it would change.')
-    parser.add_argument('--config',      '-c', default='data/config.json', help='Settings config file')
+    parser.add_argument('--apply',             action='store_true',   help='Actually modify Anki. Without this option the script only reports what it would change.')
+    parser.add_argument('--config',      '-c',                        help='Settings config file')
     parser.add_argument('--find',        '-f',                        help='Search for text in all card templates')
     parser.add_argument('--interactive', '-i', action='store_true',   help='Interactive mode')
     parser.add_argument('--logging',     '-l', default='info',        help='Logging level (default is info)')

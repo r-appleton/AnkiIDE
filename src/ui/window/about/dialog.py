@@ -1,3 +1,4 @@
+import sysconfig
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
@@ -44,7 +45,7 @@ class DialogAbout(QDialog):
 
         browser = QTextBrowser()
         browser.setOpenLinks(True)
-        d = Path('resources/help').resolve()
+        d = Path(sysconfig.get_path('data')) / 'resources' / 'help'
         browser.setSearchPaths([str(d)])
         browser.setSource(QUrl.fromLocalFile(d / 'index.html'))
 

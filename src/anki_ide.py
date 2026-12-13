@@ -24,7 +24,7 @@ def _get_include_by_name(name: str) -> Include:
     return available[name]
 
 
-if __name__ == '__main__':
+def main() -> None:
     args = parse_args()
 
     if args.find is None and args.uses is None and args.update is None and not args.interactive:
@@ -70,3 +70,6 @@ if __name__ == '__main__':
                             shell.cmd_save()
                     else:
                         print('Nothing specified to do.')
+
+if __name__ == '__main__':
+    main()
