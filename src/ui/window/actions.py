@@ -1,8 +1,9 @@
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QMessageBox
 
+from application import Application
 from model.datamodel import Datamodel
-from model.settings import Settings, APPNAME
+from model.settings import Settings
 from ui.abstract_action import AbstractAction
 from ui.icon import Icon
 from ui.window.about.dialog import DialogAbout
@@ -50,7 +51,7 @@ class SettingsAction(AbstractAction):
 
 class AboutAction(AbstractAction):
     def __init__(self, parent: QObject | None = None):
-        super().__init__(Icon.ABOUT, 'About', 'About ' + APPNAME, parent)
+        super().__init__(Icon.ABOUT, 'About', 'About ' + Application.instance.name, parent)
 
     def _execute(self) -> None:
         DialogAbout().exec()

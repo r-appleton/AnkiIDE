@@ -4,14 +4,15 @@ from pygments.styles import get_all_styles
 import qdarktheme
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QWidget, QTabWidget, QVBoxLayout
 
-from model.settings import Settings, APPNAME
+from application import Application
+from model.settings import Settings
 from ui.window.settings.builder import GridLayoutBuilder
 
 
 class DialogSettings(QDialog):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle(APPNAME + ' Settings')
+        self.setWindowTitle(Application.instance.name + ' Settings')
         self.resize(550, 100)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)

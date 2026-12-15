@@ -11,35 +11,13 @@ from PySide6.QtGui import QPixmap, QPainter
 from PySide6.QtSvg import QSvgRenderer
 
 from model.settings import Settings
+from singleton import Singleton
 
 if TYPE_CHECKING:
     from ui.icon import Icon
 
 
-class ThemeManager:
-    instance = None
-
-    @staticmethod
-    def pixmap(filename: str) -> QPixmap:
-        path = Path(__file__).parent / 'icons' / filename
-        svg = path.read_text(encoding="utf-8")
-        svg = svg.replace('currentColor', Settings.instance.icon_foreground.name())
-
-        renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
-        pixmap = QPixmap(24, 24)
-        pixmap.fill(Qt.GlobalColor.transparent)
-
-        painter = QPainter(pixmap)
-        renderer.render(painter)
-        painter.end()
-
-        return pixmap
-
-    def __new__(cls):
-        if cls.instance is None:
-            ThemeManager.instance = super().__new__(cls)
-        return cls.instance
-
+class ThemeManager(metaclass=Singleton):
     def __init__(self):
         self._name = Settings.instance.theme
         self._icons = {}
@@ -61,3 +39,19 @@ class ThemeManager:
         if icon not in self._icons:
             self._icons[icon] = []
         self._icons[icon].append(callback)
+
+    @staticmethod
+    def pixmap(filename: str) -> QPixmap:
+        path = Path(__file__).parent / 'icons' / filename
+        svg = path.read_text(encoding="utf-8")
+        svg = svg.replace('currentColor', Settings.instance.icon_foreground.name())
+
+        renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
+        pixmap = QPixmap(24, 24)
+        pixmap.fill(Qt.GlobalColor.transparent)
+
+        painter = QPainter(pixmap)
+        renderer.render(painter)
+        painter.end()
+
+        return pixmap

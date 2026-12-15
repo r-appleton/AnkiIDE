@@ -5,7 +5,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QTabWidget, QDialogButtonBox, QLabel, QWidget, QTextEdit, QFrame, \
     QTextBrowser
 
-from model.settings import APPNAME
+from application import Application
 from ui.abstract_toolbar import AbstractToolBar
 from ui.window.about.actions import BackAction
 from ui.window.about.actions import ForwardAction, HomeAction
@@ -15,7 +15,7 @@ MSG_ABOUT = """
 {0} manages common blocks shared by card templates.
 <p>
 {0} requires the Anki Connect addon to be installed (v6 or later).
-""".format(APPNAME)
+"""
 
 
 class DialogAbout(QDialog):
@@ -29,15 +29,15 @@ class DialogAbout(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.setWindowTitle('About ' + APPNAME)
+        self.setWindowTitle('About ' + Application.instance.name)
         self.resize(1000, 800)
 
         tab_about = QWidget()
         layout = QVBoxLayout(tab_about)
-        layout.addWidget(QLabel(f'<b>{APPNAME}</b> v1.0'))
+        layout.addWidget(QLabel(f'<b>{Application.instance.name}</b> v1.0'))
         layout.addWidget(QLabel('© 2026 Dr R.J.Appleton'))
         layout.addWidget(QLabel('<hr/>'))
-        layout.addWidget(self._create_html_lable(MSG_ABOUT))
+        layout.addWidget(self._create_html_lable(MSG_ABOUT.format(Application.instance.name)))
         layout.setStretch(0, 0)
         layout.setStretch(1, 0)
         layout.setStretch(2, 0)

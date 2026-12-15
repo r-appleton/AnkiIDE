@@ -5,8 +5,8 @@ from PySide6.QtCore import QSize
 from PySide6.QtGui import QCloseEvent
 from PySide6.QtWidgets import QApplication, QMainWindow, QTabWidget, QLabel, QWidget, QMessageBox
 
+from application import Application
 from model.datamodel import Datamodel
-from model.settings import APPNAME
 from ui.abstract_toolbar import AbstractToolBar
 from ui.widgets.texteditor.lsp.manager import LspManager
 from ui.window.parameterised.tab import TabParameterised
@@ -26,14 +26,12 @@ class AnkiIdeMainWindow(QMainWindow):
     @staticmethod
     def init() -> tuple[QApplication, QMainWindow]:
         app = QApplication(sys.argv)
-        LspManager('./resources/bin/', './resources/bin/')
-        ThemeManager()
         window = AnkiIdeMainWindow()
         return app, window
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(APPNAME)
+        self.setWindowTitle(Application.instance.name)
         self.setMinimumSize(QSize(900, 600))
         self.settings.connect(ThemeManager.instance.settings_changed)
         self.settings.connect(self._register_files_with_lsp)

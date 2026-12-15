@@ -19,7 +19,7 @@ dependencies = [
 
 [tool.setuptools]
 include-package-data = false
-py-modules = ["anki_ide", "args", "shell"]
+py-modules = ["anki_ide", "args", "application", "singleton", "shell"]
 
 [tool.setuptools.package-dir]
 "" = "src"

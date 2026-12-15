@@ -1,7 +1,5 @@
 import json
 import logging
-import os
-import platform
 import sys
 from json import JSONDecodeError
 from pathlib import Path
@@ -11,7 +9,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QWidget
 
-APPNAME = 'Anki IDE'
+from application import Application
 
 T = TypeVar('T', bound=str | bool)
 
@@ -68,7 +66,7 @@ class Settings:
         return cls.instance
 
     def __init__(self, filename: str | None, apply: bool) -> None:
-        userdir = self.get_user_data_dir()
+        userdir = Application.instance.get_user_data_dir()
         if filename is None:
             self.initialise_user_data_dir(userdir)
             self._filename = userdir / 'config.json'
@@ -613,20 +611,7 @@ class Settings:
             logging.info(f'logging now at: {logging.getLevelName(logging.getLogger().getEffectiveLevel())}')
 
     @staticmethod
-    def get_user_data_dir() -> Path:
-        system = platform.system()
-        if system == 'Windows':
-            return Path(os.environ['LOCALAPPDATA']) / APPNAME
-        elif system == 'Linux':
-            return Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'anki-ide'
-        elif system == 'Darwin':
-            return Path.home() / 'Library/Application Support' / APPNAME
-        else:
-            raise RuntimeError('Unsupported operating system')
-
-    @staticmethod
     def initialise_user_data_dir(base: Path) -> None:
-        base.mkdir(parents=True, exist_ok=True)
         (base / 'includes').mkdir(parents=True, exist_ok=True)
 
         # create empty json data files

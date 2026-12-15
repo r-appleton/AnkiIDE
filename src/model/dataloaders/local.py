@@ -16,6 +16,7 @@ from model.anki.side import CardTemplateSide
 from model.anki.styling import Styling
 from model.anki.template import CardTemplate
 from model.variable import Variable
+from singleton import Singleton
 from ui.functions import unique
 from model.parameter import Parameter
 
@@ -125,14 +126,7 @@ class LocalDataTransaction(Transaction):
         return data
 
 
-class LocalDataLoader(DataLoader):
-    instance = None
-
-    def __new__(cls):
-        if cls.instance is None:
-            LocalDataLoader.instance = super().__new__(cls)
-        return cls.instance
-
+class LocalDataLoader(DataLoader, metaclass=Singleton):
     def __init__(self):
         self._data = {}
         self.load()
