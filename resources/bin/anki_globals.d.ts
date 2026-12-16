@@ -7,12 +7,7 @@
 declare function pycmd(cmd: string): void;
 
 /**
- * Available in AnkiDroid JS API if targeting mobile.
- */
-declare var AnkiDroidJS: any;
-
-/**
- * Common global helper or persistence variables used across Anki card templates.
+ * Common global helper for persistence variables used across Anki card templates.
  */
 declare var Persistence: {
     isAvailable(): boolean;

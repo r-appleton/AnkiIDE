@@ -10,9 +10,9 @@ GLOBAL_SYMBOLS_FILE = 'untitled:/__card_symbols__.d.ts'
 class JavascriptLanguageClient(SingleLanguageClient):
     """Manages one background LSP server process for javascript (which requires some special handling)."""
 
-    def __init__(self, command: list[str], workspace_dir: Path, dom_dts_dir: Path, parent=None):
+    def __init__(self, command: list[str], workspace_dir: Path, app_bin_dir: Path, parent=None):
         self._workspace_dir = workspace_dir
-        self._resource_file_dir = dom_dts_dir
+        self._resource_file_dir = app_bin_dir
         self._all_javascript_files = {}
         self._prepare_deno_workspace()
         init_options = {'enable': True, 'lint': False, 'unstable': False}
@@ -30,20 +30,20 @@ class JavascriptLanguageClient(SingleLanguageClient):
         payload['textDocument']['text'] = ''
         self._send_notification('textDocument/didOpen', payload)
 
-        anki_js_defs = self._resource_file_dir / 'anki_globals.d.ts'
-        if anki_js_defs.exists():
-            payload['textDocument']['uri'] = 'untitled:/__anki_globals.d.ts'
-            payload['textDocument']['text'] = anki_js_defs.read_text(encoding='utf-8')
-            self._send_notification('textDocument/didOpen', payload)
+        for defs in ['anki_globals.d.ts', 'anki_droid.d.ts']:
+            extra_defs = self._resource_file_dir / defs
+            if extra_defs.exists():
+                payload['textDocument']['uri'] = 'untitled:/__' + defs
+                payload['textDocument']['text'] = extra_defs.read_text(encoding='utf-8')
+                self._send_notification('textDocument/didOpen', payload)
 
         super()._on_initialised()
 
     def _prepare_deno_workspace(self) -> None:
-        dom_dest = self._workspace_dir / 'lib.dom.d.ts'
         if self._resource_file_dir.exists():
             dom_src = self._resource_file_dir / 'lib.dom.d.ts'
             cleaned = dom_src.read_text(encoding='utf-8').replace('/// <reference no-default-lib="true"/>', '')
-            dom_dest.write_text(cleaned, encoding='utf-8')
+            (self._workspace_dir / 'lib.dom.d.ts').write_text(cleaned, encoding='utf-8')
 
     def register_document(self, uri: str, lang: Language, text: str) -> None:
         super().register_document(uri, lang, text)

@@ -19,7 +19,8 @@ DEPENDENCIES = {
             'css-lsp.exe',
             'html-lsp.exe',
             'lib.dom.d.ts',
-            'anki_globals.d.ts'
+            'anki_globals.d.ts',
+            'anki_droid.d.ts'
         ]
     }
 }
