@@ -11,9 +11,9 @@ DEPENDENCY_VERSION = '1.0.0'
 
 DEPENDENCIES = {
     'windows-x64': {
-        'tag': 'lsp-windows-1.0.0',
-        'asset': 'ankiide-lsp-windows-x64.zip',
-        'sha256': '657940f0fe2bedf03ff81c29798e0bf3ac06e665c7db59cfaaa94e853b862145',
+        'tag': 'lsp-windows-2.0.0',
+        'asset': 'lsp-windows-dependencies-2.0.0.zip',
+        'sha256': '609392b5c42979d574f8471e6f3372098840c9f408ca8f117123408deb73730a',
         'files': [
             'deno.exe',
             'css-lsp.exe',
