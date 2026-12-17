@@ -38,5 +38,5 @@ There are [settings](settings.html) to enable or disable each feature.
 When viewing differences, rather than the content itself, editors are read only. Also editors are only displayed if
 their content matches the current selection criteria.
 
-*The implementation of line numbering, code folding, hover tips and auto complete all depend on a local LSP server,
-which can make startup slower. The LSP server is only started when one or more of these features is enabled.*
+*The implementation of code folding, hover tips and auto complete all depend on a local LSP server, which can make
+startup slower. The LSP server is only started when one or more of these features is enabled.*
