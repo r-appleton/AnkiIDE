@@ -1,12 +1,11 @@
 # Introduction
 
-It is not possible to use included javascript files in AnkiDroid. AnkiDroid also does not allow use of css
-to define SVG element sizes, etc. Due to this, for cards that must work across both Anki desktop and
-AnkiDroid there is no option but to include the SVG or javacript directly into the card.
+AnkiDroid also does not allow use of css to define SVG element sizes, etc. Due to this, for cards that must work across
+both Anki desktop and AnkiDroid there is no option but to include the SVG directly into the card.
 
-In Anki it is difficult to update the same script or block of card markup across multiple card templates.
-Each card template has to be edited individually, which is a laborious process if there are many affected
-card templates.
+In Anki it is difficult to update the same embedded script or block of card markup across multiple card templates.
+Each card template has to be edited individually, which is a laborious process if there are many affected card
+templates.
 
 This difficulty acts a disincentive to modify and improve card designs.
 
